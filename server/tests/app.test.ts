@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { app } from '../app.ts'
+import { app, checkLimiter } from '../app.ts'
 import type { CheckResult, PackInfo } from '../engine/types.ts'
 import { clearRdapCache } from '../lib/rdap.ts'
 import { daysAgo, mockRdap } from './helpers.ts'
 
-beforeEach(clearRdapCache)
+beforeEach(() => {
+  clearRdapCache()
+  checkLimiter.clear()
+})
 afterEach(() => vi.unstubAllGlobals())
 
 const check = (body: unknown, accept = 'application/json') =>
@@ -46,6 +49,17 @@ test('answers in the language asked for, with what to do after paying', async ()
   expect(english.afterFraud.map(({ title }) => title)).toContain('File a complaint')
   const global = (await (await check({ input: 'c0ppel.shop' })).json()) as CheckResult
   expect(global.afterFraud.map(({ title }) => title)).toEqual(['Llama a tu banco', 'Guarda las pruebas'])
+})
+
+test('limits one person without affecting the others, and a false address does not help', async () => {
+  const from = (address: string) => app.request('/api/check', { method: 'POST', headers: { 'x-forwarded-for': address }, body: '{}' })
+  for (let i = 0; i < 20; i++) expect((await from(`10.0.0.${i}, 192.0.2.1`)).status).toBe(400)
+  const limited = await from('10.0.0.99, 192.0.2.1')
+  expect(limited.status).toBe(429)
+  expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+  expect(await limited.json()).toMatchObject({ error: 'rate_limited' })
+  expect((await from('192.0.2.2')).status).toBe(400)
+  expect((await app.request('/api/health', { headers: { 'x-forwarded-for': '192.0.2.1' } })).status).toBe(200)
 })
 
 test('health and packs respond', async () => {

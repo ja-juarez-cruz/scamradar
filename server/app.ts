@@ -4,9 +4,13 @@ import { stream } from 'hono/streaming'
 import { registry } from './engine/registry.ts'
 import { runCheck } from './engine/runner.ts'
 import type { CheckEvent, Locale, PackInfo } from './engine/types.ts'
+import { clientKey, RateLimiter } from './lib/rate-limit.ts'
 
 const MAX_INPUT_CHARS = 5_000
 const MAX_BODY_BYTES = 64 * 1024
+
+/** 20 checks in a row, then one every 3 seconds. Phones on one mobile network can share an address. */
+export const checkLimiter = new RateLimiter({ burst: 20, refillMs: 3_000 })
 
 interface CheckRequest {
   input: string
@@ -48,6 +52,15 @@ app.get('/api/packs', (c) =>
 )
 
 const tooLarge = { error: 'too_large', message: 'El texto es demasiado largo.' }
+
+// Runs before the body is read, so a rejected request costs almost nothing.
+app.use('/api/check', async (c, next) => {
+  const wait = checkLimiter.take(clientKey(c.req.header('x-forwarded-for')))
+  if (wait === 0) return next()
+  c.header('retry-after', String(wait))
+  c.header('cache-control', 'no-store')
+  return c.json({ error: 'rate_limited', message: 'Hiciste muchas revisiones seguidas. Espera unos segundos.' }, 429)
+})
 
 app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(tooLarge, 413) }), async (c) => {
   const request = readRequest(await c.req.json().catch(() => null))

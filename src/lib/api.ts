@@ -1,6 +1,6 @@
 import type { CheckEvent, CheckResult, Locale, PackInfo } from '../../server/engine/types.ts'
 
-export type CheckErrorCode = 'network' | 'too_large' | 'server'
+export type CheckErrorCode = 'network' | 'too_large' | 'rate_limited' | 'server'
 
 export class CheckError extends Error {
   readonly code: CheckErrorCode
@@ -46,6 +46,7 @@ export async function check(request: CheckRequest, signal: AbortSignal, onEvent:
       body: JSON.stringify({ ...request, input: encodeInput(request.input), encoding: 'base64url' }),
     })
     if (response.status === 413) throw new CheckError('too_large')
+    if (response.status === 429) throw new CheckError('rate_limited')
     if (!response.ok || !response.body) throw new CheckError('server')
     for await (const event of readEvents(response.body)) {
       onEvent(event)
