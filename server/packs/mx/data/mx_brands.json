@@ -1,0 +1,20 @@
+[
+  { "name": "Liverpool", "keywords": ["liverpool"], "domains": ["liverpool.com.mx"], "allow": ["liverpool.ac.uk", "liverpool.gov.uk", "liverpoolfc.com", "liverpoolecho.co.uk"] },
+  { "name": "Coppel", "keywords": ["coppel", "bancoppel"], "domains": ["coppel.com", "bancoppel.com"], "ignore": ["copper"] },
+  { "name": "Suburbia", "keywords": ["suburbia"], "domains": ["suburbia.com.mx"], "ignore": ["suburbio", "suburban"] },
+  { "name": "Elektra", "keywords": ["elektra"], "domains": ["elektra.mx", "elektra.com.mx"], "ignore": ["elektro", "electra"] },
+  { "name": "Walmart", "keywords": ["walmart"], "domains": ["walmart.com.mx", "walmart.com"] },
+  { "name": "Bodega Aurrera", "keywords": ["bodegaaurrera", "aurrera"], "domains": ["bodegaaurrera.com.mx"] },
+  { "name": "Mercado Libre", "keywords": ["mercadolibre"], "domains": ["mercadolibre.com.mx", "mercadolibre.com"] },
+  { "name": "Mercado Pago", "keywords": ["mercadopago"], "domains": ["mercadopago.com.mx", "mercadopago.com"] },
+  { "name": "BBVA", "keywords": ["bbva"], "domains": ["bbva.mx", "bbva.com"] },
+  { "name": "Banorte", "keywords": ["banorte"], "domains": ["banorte.com"] },
+  { "name": "Santander", "keywords": ["santander"], "domains": ["santander.com.mx", "santander.com"], "allow": ["santander.es", "santander.gov.co"] },
+  { "name": "Banamex", "keywords": ["banamex", "citibanamex"], "domains": ["banamex.com", "citibanamex.com"] },
+  { "name": "Banco Azteca", "keywords": ["bancoazteca"], "domains": ["bancoazteca.com.mx"] },
+  { "name": "Telcel", "keywords": ["telcel"], "domains": ["telcel.com"] },
+  { "name": "SAT", "keywords": ["sat"], "domains": ["sat.gob.mx"], "allow": ["gob.mx"] },
+  { "name": "CFE", "keywords": ["cfe"], "domains": ["cfe.mx"], "allow": ["gob.mx"] },
+  { "name": "IMSS", "keywords": ["imss"], "domains": ["imss.gob.mx"], "allow": ["gob.mx"] },
+  { "name": "Infonavit", "keywords": ["infonavit"], "domains": ["infonavit.org.mx"] }
+]

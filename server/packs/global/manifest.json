@@ -1,0 +1,13 @@
+{
+  "pack_id": "global",
+  "name": "Internacional",
+  "version": "0.1.0",
+  "locale": "es",
+  "status": "in_progress",
+  "always": true,
+  "validators": [
+    { "id": "global.domain_age", "inputs": ["url"], "weight": 0.6 },
+    { "id": "global.brand_typosquat", "inputs": ["url"], "weight": 0.8 }
+  ],
+  "brands": "data/brands.json"
+}

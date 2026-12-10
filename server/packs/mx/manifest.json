@@ -1,0 +1,12 @@
+{
+  "pack_id": "mx",
+  "name": "México",
+  "version": "0.1.0",
+  "locale": "es-MX",
+  "status": "in_progress",
+  "detect": { "tlds": [".mx"], "phone_prefix": ["+52"], "currency": ["MXN"] },
+  "validators": [
+    { "id": "mx.brand_typosquat", "inputs": ["url"], "weight": 0.8 }
+  ],
+  "brands": "data/mx_brands.json"
+}

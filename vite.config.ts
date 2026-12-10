@@ -1,7 +1,29 @@
+import { getRequestListener } from '@hono/node-server'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import type { Plugin } from 'vite'
+import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-})
+/** Serves /api from server/app.ts inside the dev server, so `npm run dev` runs everything. */
+function apiDevServer(): Plugin {
+  return {
+    name: 'api-dev-server',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url?.startsWith('/api/')) return next()
+        try {
+          const { app } = (await server.ssrLoadModule('/server/app.ts')) as typeof import('./server/app.ts')
+          await getRequestListener(app.fetch)(req, res)
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+  }
+}
+
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react(), apiDevServer()],
+  build: { copyPublicDir: !isSsrBuild },
+  test: { include: ['server/**/*.test.ts'], environment: 'node' },
+}))

@@ -1,0 +1,79 @@
+import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { stream } from 'hono/streaming'
+import { registry } from './engine/registry.ts'
+import { runCheck } from './engine/runner.ts'
+import type { Locale } from './engine/types.ts'
+
+const MAX_INPUT_CHARS = 5_000
+const MAX_BODY_BYTES = 64 * 1024
+
+interface CheckRequest {
+  input: string
+  packs: string[]
+  locale: Locale
+}
+
+/**
+ * The browser sends `input` as base64url: the managed firewall can reject a body that
+ * contains the suspicious links people want to check.
+ */
+function readRequest(body: unknown): CheckRequest | null {
+  if (typeof body !== 'object' || body === null) return null
+  const { input, encoding, packs = [], locale } = body as Record<string, unknown>
+  if (typeof input !== 'string' || !Array.isArray(packs) || !packs.every((id) => typeof id === 'string')) return null
+  const text = encoding === 'base64url' ? Buffer.from(input, 'base64url').toString('utf8') : input
+  if (!text.trim() || text.length > MAX_INPUT_CHARS) return null
+  return { input: text, packs, locale: locale === 'en' ? 'en' : 'es' }
+}
+
+export const app = new Hono()
+
+// Must not touch Postgres: an uptime monitor calls it, and would keep the database awake.
+app.get('/api/health', (c) => c.json({ status: 'ok' }))
+
+app.get('/api/packs', (c) =>
+  c.json(
+    [...registry.values()].map(({ manifest, validators }) => ({
+      id: manifest.pack_id,
+      name: manifest.name,
+      version: manifest.version,
+      status: manifest.status,
+      always: manifest.always === true,
+      validators: validators.map(({ id, inputs }) => ({ id, inputs })),
+    })),
+  ),
+)
+
+const tooLarge = { error: 'too_large', message: 'El texto es demasiado largo.' }
+
+app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(tooLarge, 413) }), async (c) => {
+  const request = readRequest(await c.req.json().catch(() => null))
+  if (!request) {
+    return c.json({ error: 'invalid_request', message: `Pega un link, teléfono o texto de hasta ${MAX_INPUT_CHARS} caracteres.` }, 400)
+  }
+  c.header('cache-control', 'no-store')
+  const options = { ...request, registry, signal: c.req.raw.signal }
+
+  if (!c.req.header('accept')?.includes('application/x-ndjson')) return c.json(await runCheck(options))
+
+  // One JSON object per line, sent as each validator finishes.
+  c.header('content-type', 'application/x-ndjson; charset=utf-8')
+  return stream(c, async (out) => {
+    const send = async (event: object) => {
+      await out.write(`${JSON.stringify(event)}\n`)
+    }
+    const result = await runCheck({
+      ...options,
+      onStart: (validators) => send({ event: 'start', validators }),
+      onSignal: (signal) => send({ event: 'signal', signal }),
+    })
+    await send({ event: 'result', result })
+  })
+})
+
+app.notFound((c) => c.json({ error: 'not_found', message: 'No existe esa ruta.' }, 404))
+app.onError((error, c) => {
+  console.error(JSON.stringify({ event: 'request_failed', path: c.req.path, error: error.message }))
+  return c.json({ error: 'internal', message: 'Algo falló de nuestro lado. Intenta de nuevo.' }, 500)
+})

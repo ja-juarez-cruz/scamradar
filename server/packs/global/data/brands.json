@@ -1,0 +1,13 @@
+[
+  { "name": "Amazon", "keywords": ["amazon"], "domains": ["amazon.com", "amazon.com.mx", "amazon.es", "amazon.co.uk", "amazon.de", "amazon.ca", "amazon.com.br"], "allow": ["amazonaws.com"], "ignore": ["amazons"] },
+  { "name": "PayPal", "keywords": ["paypal"], "domains": ["paypal.com", "paypal.me"] },
+  { "name": "Netflix", "keywords": ["netflix"], "domains": ["netflix.com"] },
+  { "name": "Microsoft", "keywords": ["microsoft"], "domains": ["microsoft.com", "microsoftonline.com"] },
+  { "name": "Facebook", "keywords": ["facebook"], "domains": ["facebook.com", "fb.com"] },
+  { "name": "Instagram", "keywords": ["instagram"], "domains": ["instagram.com"] },
+  { "name": "WhatsApp", "keywords": ["whatsapp"], "domains": ["whatsapp.com", "wa.me"] },
+  { "name": "DHL", "keywords": ["dhl"], "domains": ["dhl.com"] },
+  { "name": "FedEx", "keywords": ["fedex"], "domains": ["fedex.com"] },
+  { "name": "Airbnb", "keywords": ["airbnb"], "domains": ["airbnb.com", "airbnb.mx", "airbnb.es"] },
+  { "name": "SHEIN", "keywords": ["shein"], "domains": ["shein.com", "shein.com.mx"] }
+]
