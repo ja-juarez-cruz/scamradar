@@ -1,7 +1,7 @@
 import { pick } from '../lib/i18n.ts'
 import { parseInput, suggestPacks } from './input.ts'
 import { computeLevel, computeScore, type ScoredSignal } from './scoring.ts'
-import type { CheckContext, CheckResult, Finding, Level, Locale, Pack, Signal } from './types.ts'
+import type { CheckContext, CheckResult, Finding, Level, Locale, Pack, PendingCheck, Signal } from './types.ts'
 
 export const VALIDATOR_TIMEOUT_MS = 5_000
 
@@ -13,16 +13,16 @@ export interface CheckOptions {
   /** Aborts every validator, for example when the user closes the page. */
   signal?: AbortSignal
   timeoutMs?: number
-  onStart?: (validatorIds: string[]) => void | Promise<void>
+  onStart?: (checks: PendingCheck[]) => void | Promise<void>
   /** Called as each validator finishes, in finishing order. */
   onSignal?: (signal: Signal) => void | Promise<void>
 }
 
 const HEADLINES: Record<Level, { es: string; en: string }> = {
-  high: { es: 'Encontramos señales de alerta fuertes. No pagues todavía.', en: 'We found strong warning signs. Do not pay yet.' },
-  caution: { es: 'Hay señales de alerta. Verifica antes de pagar.', en: 'There are warning signs. Verify before you pay.' },
-  low: { es: 'No encontramos señales de alerta importantes.', en: 'We found no major warning signs.' },
-  inconclusive: { es: 'No tenemos datos suficientes para orientarte.', en: 'We do not have enough data to guide you.' },
+  high: { es: 'No pagues todavía', en: 'Don’t pay yet' },
+  caution: { es: 'Verifica antes de pagar', en: 'Verify before you pay' },
+  low: { es: 'Sin alertas importantes', en: 'No major warning signs' },
+  inconclusive: { es: 'No hay datos suficientes', en: 'Not enough data' },
 }
 
 /** Runs one validator so that it can never throw or hang the whole check. */
@@ -76,7 +76,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       .filter(({ inputs }) => inputs.includes(parsed.type) || (parsed.url !== undefined && inputs.includes('url')))
       .map((validator) => ({ validator, pack: pack.manifest.pack_id, always: pack.manifest.always === true })),
   )
-  await options.onStart?.(jobs.map(({ validator }) => validator.id))
+  await options.onStart?.(jobs.map(({ validator, pack }) => ({ id: validator.id, pack, label: validator.label[locale] })))
 
   const results = await Promise.all(
     jobs.map(async ({ validator, pack, always }) => {
@@ -101,6 +101,9 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     scoreGlobalOnly: computeScore(results.filter((result) => result.always).map((result) => result.scored)),
     headline: pick(locale, HEADLINES[level].es, HEADLINES[level].en),
     signals: scored.map(({ signal }) => signal),
+    afterFraud: active.flatMap(({ afterFraud }) =>
+      afterFraud.map(({ title, detail, url }) => ({ title: title[locale], detail: detail[locale], url })),
+    ),
     degraded: scored.some(({ signal }) => signal.status === 'error'),
   }
 }

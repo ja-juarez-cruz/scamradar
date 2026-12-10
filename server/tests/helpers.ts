@@ -11,9 +11,10 @@ export const urlContext = (link: string): CheckContext => ({
 
 export function fakePack(id: string, run: () => Promise<Finding>, always = false): [string, Pack] {
   return [id, {
-    manifest: { pack_id: id, name: id, version: '1', locale: 'es', status: 'beta', always, validators: [] },
-    validators: [{ id: `${id}.test`, inputs: ['url'], weight: 0.5, run }],
+    manifest: { pack_id: id, name: { es: id, en: id }, version: '1', locale: 'es', status: 'beta', always, validators: [] },
+    validators: [{ id: `${id}.test`, label: { es: id, en: id }, inputs: ['url'], weight: 0.5, run }],
     brands: [],
+    afterFraud: [],
   }]
 }
 

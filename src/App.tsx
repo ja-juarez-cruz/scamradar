@@ -1,122 +1,125 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Locale, PackInfo } from '../server/engine/types.ts'
+import { fetchPacks } from './lib/api.ts'
+import { chooseLocale, strings } from './lib/i18n.ts'
+import { load, save } from './lib/storage.ts'
+import { Home } from './screens/Home.tsx'
+import { How, Packs } from './screens/Info.tsx'
+import { Result } from './screens/Result.tsx'
+import { Icon } from './ui.tsx'
+import { useCheck } from './useCheck.ts'
 
-function App() {
-  const [count, setCount] = useState(0)
+/** The link being checked never goes in the address: it would stay in the browser history. */
+function useRoute(): string {
+  const [route, setRoute] = useState(location.hash)
+  useEffect(() => {
+    const onChange = () => setRoute(location.hash)
+    addEventListener('hashchange', onChange)
+    return () => removeEventListener('hashchange', onChange)
+  }, [])
+  return route.replace(/^#\/?/, '')
+}
+
+function initialPacks(): string[] {
+  const saved = load('packs')
+  if (saved !== null) return saved.split(',').filter(Boolean)
+  // es-MX or en-MX: the browser says the person is in Mexico, so its pack starts on.
+  return navigator.languages.flatMap((language) => language.split('-')[1]?.toLowerCase() ?? [])
+}
+
+export default function App() {
+  const route = useRoute()
+  const [locale, setLocale] = useState<Locale>(() => chooseLocale(load('locale'), navigator.language))
+  const [packs, setPacks] = useState<PackInfo[]>([])
+  const [packsFailed, setPacksFailed] = useState(false)
+  const [active, setActive] = useState(initialPacks)
+  const [draft, setDraft] = useState('')
+  const { state, run } = useCheck()
+  const t = strings[locale]
+  const screen = route === 'packs' || route === 'how' || (route === 'result' && state) ? route : 'home'
+
+  const loadPacks = useCallback((signal: AbortSignal) => {
+    fetchPacks(signal).then(setPacks, () => {
+      if (!signal.aborted) setPacksFailed(true)
+    })
+  }, [])
+  useEffect(() => {
+    const controller = new AbortController()
+    loadPacks(controller.signal)
+    return () => controller.abort()
+  }, [loadPacks])
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.title = `ScamRadar: ${strings[locale].title}`
+  }, [locale])
+
+  // A new screen starts at the top, and screen readers start at its title.
+  const shown = useRef(screen)
+  useEffect(() => {
+    if (shown.current === screen) return
+    shown.current = screen
+    scrollTo(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+  }, [screen])
+
+  const choosePacks = (next: string[]) => {
+    setActive(next)
+    save('packs', next.join(','))
+  }
+  const start = (input: string, chosen = active) => {
+    void run({ input, packs: chosen, locale })
+    location.hash = '#/result'
+  }
+  const changeLocale = (next: Locale) => {
+    if (next === locale) return
+    setLocale(next)
+    save('locale', next)
+    // The explanations come from the server, so ask for them again in the new language.
+    if (state) void run({ ...state.request, locale: next })
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <header>
+        <div className="bar">
+          {screen === 'home' ? null : <a className="back" href="#/" aria-label={t.back}><Icon name="back" size={24} /></a>}
+          {screen === 'result' && state ? (
+            <span className="target">{state.request.input.trim()}</span>
+          ) : (
+            <a className="logo" href="#/"><Icon name="logo" size={28} />ScamRadar</a>
+          )}
+          <div className="languages" role="group" aria-label={t.language}>
+            {(['en', 'es'] as const).map((code) => (
+              <button key={code} lang={code} aria-label={code === 'en' ? 'English' : 'Español'} aria-pressed={code === locale} onClick={() => changeLocale(code)}>
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </header>
+      {screen === 'home' && (
+        <Home
+          t={t} locale={locale} packs={packs} active={active} draft={draft} onDraft={setDraft} onCheck={start}
+          onToggle={(id) => choosePacks(active.includes(id) ? active.filter((other) => other !== id) : [...active, id])}
+        />
+      )}
+      {screen === 'result' && state && (
+        <Result
+          t={t} locale={locale} packs={packs} state={state}
+          onRetry={() => void run(state.request)}
+          onAddPack={(id) => {
+            const next = [...new Set([...state.request.packs, id])]
+            choosePacks(next)
+            start(state.request.input, next)
+          }}
+        />
+      )}
+      {screen === 'packs' && <Packs t={t} locale={locale} packs={packs} failed={packsFailed} onRetry={() => {
+        setPacksFailed(false)
+        loadPacks(new AbortController().signal)
+      }} />}
+      {screen === 'how' && <How t={t} />}
     </>
   )
 }
-
-export default App

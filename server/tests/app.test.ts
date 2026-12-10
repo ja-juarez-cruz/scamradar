@@ -38,6 +38,16 @@ test('rejects bad requests with a friendly message', async () => {
   expect((await check({ input: 'a'.repeat(70_000) })).status).toBe(413)
 })
 
+test('answers in the language asked for, with what to do after paying', async () => {
+  mockRdap({ registered: daysAgo(6) })
+  const english = (await (await check({ input: 'c0ppel.shop', packs: ['mx'], locale: 'en' })).json()) as CheckResult
+  expect(english.headline).toBe('Don’t pay yet')
+  expect(english.signals.at(-1)?.title).toBe('The address resembles Coppel')
+  expect(english.afterFraud.map(({ title }) => title)).toContain('File a complaint')
+  const global = (await (await check({ input: 'c0ppel.shop' })).json()) as CheckResult
+  expect(global.afterFraud.map(({ title }) => title)).toEqual(['Llama a tu banco', 'Guarda las pruebas'])
+})
+
 test('health and packs respond', async () => {
   expect(await (await app.request('/api/health')).json()).toEqual({ status: 'ok' })
   const packs = (await (await app.request('/api/packs')).json()) as { id: string }[]

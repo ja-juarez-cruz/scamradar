@@ -1,5 +1,6 @@
 export type InputType = 'url' | 'phone' | 'text' | 'image' | 'rfc' | 'app'
 export type Locale = 'es' | 'en'
+export type LocalText = Record<Locale, string>
 
 /** What the engine hands to every validator. */
 export interface CheckContext {
@@ -48,6 +49,8 @@ export interface Brand {
 
 export interface ManifestValidator {
   id: string
+  /** Short name shown while the check runs. */
+  label: LocalText
   inputs: InputType[]
   /** The most this validator alone can add to the score, 0 to 1. */
   weight: number
@@ -55,7 +58,7 @@ export interface ManifestValidator {
 
 export interface Manifest {
   pack_id: string
-  name: string
+  name: LocalText
   version: string
   locale: string
   status: 'complete' | 'in_progress' | 'beta'
@@ -63,17 +66,48 @@ export interface Manifest {
   always?: boolean
   detect?: { tlds?: string[]; phone_prefix?: string[]; currency?: string[] }
   validators: ManifestValidator[]
-  /** Path inside the pack folder. */
+  /** Paths inside the pack folder. */
   brands?: string
+  after_fraud?: string
+}
+
+/** One thing to do after falling for a scam. */
+export interface Resource {
+  title: LocalText
+  detail: LocalText
+  url?: string
 }
 
 export interface Pack {
   manifest: Manifest
   validators: (ManifestValidator & { run: Validator['run'] })[]
   brands: Brand[]
+  afterFraud: Resource[]
 }
 
 export type Level = 'low' | 'caution' | 'high' | 'inconclusive'
+
+export interface PendingCheck {
+  id: string
+  pack: string
+  label: string
+}
+
+/** What GET /api/packs answers for each pack. */
+export interface PackInfo {
+  id: string
+  name: LocalText
+  version: string
+  status: Manifest['status']
+  always: boolean
+  validators: { id: string; label: LocalText }[]
+}
+
+/** One line of the POST /api/check stream. */
+export type CheckEvent =
+  | { event: 'start'; checks: PendingCheck[] }
+  | { event: 'signal'; signal: Signal }
+  | { event: 'result'; result: CheckResult }
 
 export interface CheckResult {
   input: string
@@ -85,6 +119,7 @@ export interface CheckResult {
   scoreGlobalOnly: number
   headline: string
   signals: Signal[]
+  afterFraud: { title: string; detail: string; url?: string }[]
   /** True when at least one validator failed or timed out. */
   degraded: boolean
 }

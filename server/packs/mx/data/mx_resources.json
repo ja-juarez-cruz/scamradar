@@ -1,0 +1,24 @@
+[
+  {
+    "title": {
+      "es": "Presenta una queja",
+      "en": "File a complaint"
+    },
+    "detail": {
+      "es": "Si tu banco no lo resuelve, CONDUSEF atiende quejas sobre servicios financieros.",
+      "en": "If your bank does not solve it, CONDUSEF handles complaints about financial services."
+    },
+    "url": "https://www.condusef.gob.mx/"
+  },
+  {
+    "title": {
+      "es": "Repórtalo",
+      "en": "Report it"
+    },
+    "detail": {
+      "es": "Avisa a la Policía Cibernética de tu estado. En la Ciudad de México pertenece a la SSC.",
+      "en": "Tell the Cyber Police in your state. In Mexico City it is part of the SSC."
+    },
+    "url": "https://www.ssc.cdmx.gob.mx/"
+  }
+]

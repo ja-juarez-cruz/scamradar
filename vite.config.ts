@@ -25,5 +25,5 @@ function apiDevServer(): Plugin {
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), apiDevServer()],
   build: { copyPublicDir: !isSsrBuild },
-  test: { include: ['server/**/*.test.ts'], environment: 'node' },
+  test: { include: ['server/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node' },
 }))

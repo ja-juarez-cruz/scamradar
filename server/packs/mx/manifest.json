@@ -1,12 +1,36 @@
 {
   "pack_id": "mx",
-  "name": "México",
+  "name": {
+    "es": "México",
+    "en": "Mexico"
+  },
   "version": "0.1.0",
   "locale": "es-MX",
   "status": "in_progress",
-  "detect": { "tlds": [".mx"], "phone_prefix": ["+52"], "currency": ["MXN"] },
+  "detect": {
+    "tlds": [
+      ".mx"
+    ],
+    "phone_prefix": [
+      "+52"
+    ],
+    "currency": [
+      "MXN"
+    ]
+  },
   "validators": [
-    { "id": "mx.brand_typosquat", "inputs": ["url"], "weight": 0.8 }
+    {
+      "id": "mx.brand_typosquat",
+      "label": {
+        "es": "Marcas mexicanas imitadas",
+        "en": "Imitated Mexican brands"
+      },
+      "inputs": [
+        "url"
+      ],
+      "weight": 0.8
+    }
   ],
-  "brands": "data/mx_brands.json"
+  "brands": "data/mx_brands.json",
+  "after_fraud": "data/mx_resources.json"
 }

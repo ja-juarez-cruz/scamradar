@@ -1,4 +1,4 @@
-import type { Brand, Manifest, Pack, Validator } from './types.ts'
+import type { Brand, Manifest, Pack, Resource, Validator } from './types.ts'
 
 type Files<T> = Record<string, T>
 
@@ -26,10 +26,17 @@ export function buildRegistry(
       return { ...entry, run: found.run }
     })
 
-    const brands = manifest.brands ? data[folder + manifest.brands] : []
-    if (!Array.isArray(brands)) throw new Error(`Pack "${id}" points to a missing brands file`)
-
-    packs.set(id, { manifest, validators: declared, brands: brands as Brand[] })
+    const list = (file?: string): unknown[] => {
+      const content = file ? data[folder + file] : []
+      if (!Array.isArray(content)) throw new Error(`Pack "${id}" points to a missing file: ${file}`)
+      return content
+    }
+    packs.set(id, {
+      manifest,
+      validators: declared,
+      brands: list(manifest.brands) as Brand[],
+      afterFraud: list(manifest.after_fraud) as Resource[],
+    })
   }
   return packs
 }

@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { stream } from 'hono/streaming'
 import { registry } from './engine/registry.ts'
 import { runCheck } from './engine/runner.ts'
-import type { Locale } from './engine/types.ts'
+import type { CheckEvent, Locale, PackInfo } from './engine/types.ts'
 
 const MAX_INPUT_CHARS = 5_000
 const MAX_BODY_BYTES = 64 * 1024
@@ -34,13 +34,13 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }))
 
 app.get('/api/packs', (c) =>
   c.json(
-    [...registry.values()].map(({ manifest, validators }) => ({
+    [...registry.values()].map(({ manifest, validators }): PackInfo => ({
       id: manifest.pack_id,
       name: manifest.name,
       version: manifest.version,
       status: manifest.status,
       always: manifest.always === true,
-      validators: validators.map(({ id, inputs }) => ({ id, inputs })),
+      validators: validators.map(({ id, label }) => ({ id, label })),
     })),
   ),
 )
@@ -60,12 +60,12 @@ app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.js
   // One JSON object per line, sent as each validator finishes.
   c.header('content-type', 'application/x-ndjson; charset=utf-8')
   return stream(c, async (out) => {
-    const send = async (event: object) => {
+    const send = async (event: CheckEvent) => {
       await out.write(`${JSON.stringify(event)}\n`)
     }
     const result = await runCheck({
       ...options,
-      onStart: (validators) => send({ event: 'start', validators }),
+      onStart: (checks) => send({ event: 'start', checks }),
       onSignal: (signal) => send({ event: 'signal', signal }),
     })
     await send({ event: 'result', result })

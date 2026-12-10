@@ -1,0 +1,93 @@
+import { useState, type FormEvent } from 'react'
+import type { Locale, PackInfo } from '../../server/engine/types.ts'
+import type { Strings } from '../lib/i18n.ts'
+import { Icon } from '../ui.tsx'
+
+const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com', social: 'instagram.com' } as const
+
+interface Props {
+  t: Strings
+  locale: Locale
+  packs: PackInfo[]
+  active: string[]
+  draft: string
+  onDraft: (text: string) => void
+  onToggle: (id: string) => void
+  onCheck: (input: string) => void
+}
+
+export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onCheck }: Props) {
+  const [empty, setEmpty] = useState(false)
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (draft.trim()) onCheck(draft)
+    else setEmpty(true)
+  }
+
+  return (
+    <main className="narrow">
+      <div>
+        <h1 tabIndex={-1}>{t.title}</h1>
+        <p className="lead">{t.subtitle}</p>
+      </div>
+
+      <form className="card ask" onSubmit={submit} noValidate>
+        <label htmlFor="input">{t.inputLabel}</label>
+        <textarea
+          id="input"
+          rows={3}
+          maxLength={5000}
+          value={draft}
+          placeholder={t.placeholder}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-invalid={empty}
+          aria-describedby={empty ? 'input-error' : undefined}
+          onChange={(event) => {
+            onDraft(event.target.value)
+            setEmpty(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
+          }}
+        />
+        {empty && <p id="input-error" className="field-error" role="alert">{t.empty}</p>}
+        <button className="button primary">{t.check}</button>
+      </form>
+
+      {packs.length > 0 && (
+        <section className="stack" aria-labelledby="countries">
+          <h2 id="countries" className="label">{t.countries}</h2>
+          <div className="chips">
+            {packs.map((pack) =>
+              pack.always ? (
+                <span key={pack.id} className="chip fixed"><Icon name="globe" size={16} />{pack.name[locale]}</span>
+              ) : (
+                <button key={pack.id} className="chip" aria-pressed={active.includes(pack.id)} onClick={() => onToggle(pack.id)}>
+                  {active.includes(pack.id) && <Icon name="check" size={16} />}
+                  {pack.name[locale]}
+                </button>
+              ),
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="stack" aria-labelledby="examples">
+        <h2 id="examples" className="label">{t.tryExample}</h2>
+        <div className="chips">
+          {(Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[]).map((key) => (
+            <button key={key} className="chip" onClick={() => { onDraft(EXAMPLES[key]); onCheck(EXAMPLES[key]) }}>
+              {t.examples[key]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <nav className="links">
+        <a href="#/packs">{t.packs}</a>
+        <a href="#/how">{t.how}</a>
+      </nav>
+    </main>
+  )
+}

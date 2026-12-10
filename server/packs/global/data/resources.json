@@ -1,0 +1,22 @@
+[
+  {
+    "title": {
+      "es": "Llama a tu banco",
+      "en": "Call your bank"
+    },
+    "detail": {
+      "es": "Usa el número de tu tarjeta. Pide bloquearla y aclarar el cargo.",
+      "en": "Use the number on your card. Ask them to block it and dispute the charge."
+    }
+  },
+  {
+    "title": {
+      "es": "Guarda las pruebas",
+      "en": "Save the evidence"
+    },
+    "detail": {
+      "es": "Conserva capturas, comprobantes, mensajes y el link.",
+      "en": "Keep screenshots, receipts, messages and the link."
+    }
+  }
+]

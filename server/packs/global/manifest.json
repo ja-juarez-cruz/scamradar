@@ -1,13 +1,37 @@
 {
   "pack_id": "global",
-  "name": "Internacional",
+  "name": {
+    "es": "Internacional",
+    "en": "International"
+  },
   "version": "0.1.0",
   "locale": "es",
   "status": "in_progress",
   "always": true,
   "validators": [
-    { "id": "global.domain_age", "inputs": ["url"], "weight": 0.6 },
-    { "id": "global.brand_typosquat", "inputs": ["url"], "weight": 0.8 }
+    {
+      "id": "global.domain_age",
+      "label": {
+        "es": "Antigüedad del dominio",
+        "en": "Domain age"
+      },
+      "inputs": [
+        "url"
+      ],
+      "weight": 0.6
+    },
+    {
+      "id": "global.brand_typosquat",
+      "label": {
+        "es": "Marcas globales imitadas",
+        "en": "Imitated global brands"
+      },
+      "inputs": [
+        "url"
+      ],
+      "weight": 0.8
+    }
   ],
-  "brands": "data/brands.json"
+  "brands": "data/brands.json",
+  "after_fraud": "data/resources.json"
 }
