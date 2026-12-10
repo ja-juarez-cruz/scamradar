@@ -3,6 +3,7 @@ import type { Locale, PackInfo } from '../server/engine/types.ts'
 import { fetchPacks } from './lib/api.ts'
 import { chooseLocale, strings } from './lib/i18n.ts'
 import { load, save } from './lib/storage.ts'
+import { AddRadar } from './screens/AddRadar.tsx'
 import { Home } from './screens/Home.tsx'
 import { How, Packs } from './screens/Info.tsx'
 import { Result } from './screens/Result.tsx'
@@ -36,7 +37,7 @@ export default function App() {
   const [draft, setDraft] = useState('')
   const { state, run } = useCheck()
   const t = strings[locale]
-  const screen = route === 'packs' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  const screen = route === 'radars' || route === 'add' || route === 'how' || (route === 'result' && state) ? route : 'home'
 
   const loadPacks = useCallback((signal: AbortSignal) => {
     fetchPacks(signal).then(setPacks, () => {
@@ -83,7 +84,7 @@ export default function App() {
     <>
       <header>
         <div className="bar">
-          {screen === 'home' ? null : <a className="back" href="#/" aria-label={t.back}><Icon name="back" size={24} /></a>}
+          {screen === 'home' ? null : <a className="back" href={screen === 'add' ? '#/radars' : '#/'} aria-label={t.back}><Icon name="back" size={24} /></a>}
           {screen === 'result' && state ? (
             <span className="target">{state.request.input.trim()}</span>
           ) : (
@@ -115,10 +116,11 @@ export default function App() {
           }}
         />
       )}
-      {screen === 'packs' && <Packs t={t} locale={locale} packs={packs} failed={packsFailed} onRetry={() => {
+      {screen === 'radars' && <Packs t={t} locale={locale} packs={packs} failed={packsFailed} onRetry={() => {
         setPacksFailed(false)
         loadPacks(new AbortController().signal)
       }} />}
+      {screen === 'add' && <AddRadar t={t} locale={locale} />}
       {screen === 'how' && <How t={t} />}
     </>
   )

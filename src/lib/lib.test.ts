@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import type { CheckResult } from '../../server/engine/types.ts'
 import { encodeInput, readEvents } from './api.ts'
 import { chooseLocale } from './i18n.ts'
+import { proposalUrl } from './proposal.ts'
 import { complaintSummary, defang, shareText } from './summary.ts'
 
 test('uses the saved language, then the browser, then English', () => {
@@ -44,4 +45,11 @@ test('shared text has no clickable link, but the complaint keeps the exact addre
   expect(summary).toContain('https://c0ppel.shop/pago')
   expect(summary).toContain('Alert')
   expect(summary).not.toContain('Clean')
+})
+
+test('the proposal opens a GitHub issue with the questions written', () => {
+  const url = new URL(proposalUrl('https://github.com/owner/name', 'es'))
+  expect(url.pathname).toBe('/owner/name/issues/new')
+  expect(url.searchParams.get('title')).toBe('Nuevo radar: ')
+  expect(url.searchParams.get('body')).toContain('## Dónde denunciar')
 })

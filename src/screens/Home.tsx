@@ -25,7 +25,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
   }
 
   return (
-    <main className="narrow">
+    <main>
       <div>
         <h1 tabIndex={-1}>{t.title}</h1>
         <p className="lead">{t.subtitle}</p>
@@ -57,18 +57,19 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
 
       {packs.length > 0 && (
         <section className="stack" aria-labelledby="countries">
-          <h2 id="countries" className="label">{t.countries}</h2>
+          <h2 id="countries" className="label">{t.packs}</h2>
           <div className="chips">
             {packs.map((pack) =>
               pack.always ? (
-                <span key={pack.id} className="chip fixed"><Icon name="globe" size={16} />{pack.name[locale]}</span>
+                <span key={pack.id} className="chip fixed"><Icon name="globe" size={16} />{t.radar(pack.name[locale])}</span>
               ) : (
                 <button key={pack.id} className="chip" aria-pressed={active.includes(pack.id)} onClick={() => onToggle(pack.id)}>
                   {active.includes(pack.id) && <Icon name="check" size={16} />}
-                  {pack.name[locale]}
+                  {t.radar(pack.name[locale])}
                 </button>
               ),
             )}
+            <a className="chip add" href="#/add"><Icon name="plus" size={16} />{t.addShort}</a>
           </div>
         </section>
       )}
@@ -85,7 +86,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
       </section>
 
       <nav className="links">
-        <a href="#/packs">{t.packs}</a>
+        <a href="#/radars">{t.packs}</a>
         <a href="#/how">{t.how}</a>
       </nav>
     </main>

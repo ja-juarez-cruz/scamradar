@@ -4,15 +4,27 @@ import { Icon, PackBadge, Row } from '../ui.tsx'
 
 export function Packs({ t, locale, packs, failed, onRetry }: { t: Strings; locale: Locale; packs: PackInfo[]; failed: boolean; onRetry: () => void }) {
   return (
-    <main className="narrow">
+    <main>
       <h1 tabIndex={-1}>{t.packsTitle}</h1>
       {packs.length > 0 ? (
         <div className="card rows">
           {packs.map((pack) => {
             const status = pack.always ? 'always' : pack.status
             return (
-              <Row key={pack.id} lead={<PackBadge id={pack.id} always={pack.always} />} title={pack.name[locale]} end={<span className={`tag ${status}`}>{t.status[status]}</span>}>
+              <Row key={pack.id} lead={<PackBadge id={pack.id} always={pack.always} />} title={t.radar(pack.name[locale])} end={<span className={`tag ${status}`}>{t.status[status]}</span>}>
+                <h2>{t.inside.checks}</h2>
                 <ul>{pack.validators.map(({ id, label }) => <li key={id}>{label[locale]}</li>)}</ul>
+                {pack.brands.length > 0 && <><h2>{t.inside.brands}</h2><p>{pack.brands.join(', ')}</p></>}
+                {pack.links.length > 0 && (
+                  <>
+                    <h2>{t.inside.links}</h2>
+                    <ul>
+                      {pack.links.map(({ title, url }) => (
+                        <li key={url}>{title[locale]}: <a href={url} target="_blank" rel="noreferrer">{new URL(url).hostname.replace(/^www\./, '')}</a></li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </Row>
             )
           })}
@@ -25,13 +37,14 @@ export function Packs({ t, locale, packs, failed, onRetry }: { t: Strings; local
       ) : (
         <p role="status">{t.loading}</p>
       )}
+      <a className="button" href="#/add">{t.addTitle}</a>
     </main>
   )
 }
 
 export function How({ t }: { t: Strings }) {
   return (
-    <main className="narrow">
+    <main>
       <h1 tabIndex={-1}>{t.howTitle}</h1>
       <div className="card rows">
         {t.steps.map(([title, detail], index) => (

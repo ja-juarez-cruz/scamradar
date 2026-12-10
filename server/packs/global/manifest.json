@@ -1,8 +1,8 @@
 {
   "pack_id": "global",
   "name": {
-    "es": "Internacional",
-    "en": "International"
+    "es": "Global",
+    "en": "Global"
   },
   "version": "0.1.0",
   "locale": "es",

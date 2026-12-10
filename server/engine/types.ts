@@ -101,6 +101,9 @@ export interface PackInfo {
   status: Manifest['status']
   always: boolean
   validators: { id: string; label: LocalText }[]
+  brands: string[]
+  /** Official sites where a scam can be reported. */
+  links: { title: LocalText; url: string }[]
 }
 
 /** One line of the POST /api/check stream. */

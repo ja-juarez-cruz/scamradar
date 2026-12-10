@@ -48,7 +48,7 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
 
   if (error) {
     return (
-      <main className="narrow">
+      <main>
         <section className="card" role="alert">
           <h1 tabIndex={-1}>{t.errorTitle}</h1>
           <p>{t.errors[error]}</p>
@@ -78,11 +78,13 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
   const info = (id: string) => packs.find((pack) => pack.id === id)
   const nameOf = (id: string) => info(id)?.name[locale] ?? id.toUpperCase()
   const suggested = result?.suggestedPacks.find((id) => !result.packs.includes(id))
-  // Country packs first: they are what makes this result different.
+  const radarOf = (id: string) => t.radar(nameOf(id))
+  // Country radars first: they are what makes this result different.
   const groups = [...new Set(checks.map(({ pack }) => pack))].toReversed()
+  const local = groups.filter((id) => id !== 'global').map(radarOf).join(' + ')
 
   return (
-    <main className="wide">
+    <main>
       <div className="stack-l">
         {result ? (
           <Verdict t={t} result={result} />
@@ -96,32 +98,15 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
         {suggested && (
           <section className="hint">
             <p>{t.suggest(nameOf(suggested))}</p>
-            <button className="button" onClick={() => onAddPack(suggested)}>{t.addCountry(nameOf(suggested))}</button>
+            <button className="button" onClick={() => onAddPack(suggested)}>{t.addRadar(radarOf(suggested))}</button>
           </section>
         )}
 
-        {result && result.level !== 'low' && (
-          <section className="help">
-            <h2>{t.paid}</h2>
-            <div>
-              {result.afterFraud.map(({ title, detail, url }, index) => (
-                <Row key={title} title={title} lead={<span className="number">{index + 1}</span>}>
-                  <p>{detail}</p>
-                  {url && <a href={url} target="_blank" rel="noreferrer">{t.site}</a>}
-                </Row>
-              ))}
-            </div>
-            <button className="button" onClick={() => copy(complaintSummary(result, locale, new Date()))}>{t.copySummary}</button>
-          </section>
-        )}
-      </div>
-
-      <div className="stack-l">
         {groups.map((id) => (
           <section key={id} className="stack">
             <h2 className="group">
               <PackBadge id={id} always={info(id)?.always ?? id === 'global'} />
-              {nameOf(id)}
+              {radarOf(id)}
               {result && <span>{t.alerts(signals.filter((signal) => signal.pack === id && isAlert(signal)).length)}</span>}
             </h2>
             <div className="card rows">
@@ -140,11 +125,26 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
 
         {result && (
           <>
+            {result.level !== 'low' && (
+              <div className="card rows">
+                <Row title={t.paid}>
+                  <div>
+                    {result.afterFraud.map(({ title, detail, url }, index) => (
+                      <Row key={title} title={title} lead={<span className="number">{index + 1}</span>}>
+                        <p>{detail}</p>
+                        {url && <a href={url} target="_blank" rel="noreferrer">{t.site}</a>}
+                      </Row>
+                    ))}
+                  </div>
+                  <button className="button" onClick={() => copy(complaintSummary(result, locale, new Date()))}>{t.copySummary}</button>
+                </Row>
+              </div>
+            )}
             {result.score !== result.scoreGlobalOnly && (
               <div className="card rows">
-                <Row title={t.compare}>
-                  <Meter label={t.globalOnly} value={result.scoreGlobalOnly} />
-                  <Meter label={t.withPacks} value={result.score} />
+                <Row title={t.compare(local)}>
+                  <Meter label={t.only(radarOf('global'))} value={result.scoreGlobalOnly} />
+                  <Meter label={t.together(local)} value={result.score} />
                 </Row>
               </div>
             )}

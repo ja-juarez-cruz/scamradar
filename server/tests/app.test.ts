@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { app } from '../app.ts'
-import type { CheckResult } from '../engine/types.ts'
+import type { CheckResult, PackInfo } from '../engine/types.ts'
 import { clearRdapCache } from '../lib/rdap.ts'
 import { daysAgo, mockRdap } from './helpers.ts'
 
@@ -50,6 +50,8 @@ test('answers in the language asked for, with what to do after paying', async ()
 
 test('health and packs respond', async () => {
   expect(await (await app.request('/api/health')).json()).toEqual({ status: 'ok' })
-  const packs = (await (await app.request('/api/packs')).json()) as { id: string }[]
+  const packs = (await (await app.request('/api/packs')).json()) as PackInfo[]
   expect(packs.map(({ id }) => id)).toEqual(['global', 'mx'])
+  expect(packs[1].brands).toContain('Coppel')
+  expect(packs[1].links.map(({ url }) => url)).toContain('https://www.condusef.gob.mx/')
 })
