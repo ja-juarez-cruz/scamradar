@@ -115,6 +115,7 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
             <div className="card rows">
               {checks.filter(({ pack }) => pack === id).map((check) => {
                 const signal = signals.find(({ validatorId }) => validatorId === check.id)
+                if (signal?.quiet) return null
                 const mark = <SignalMark t={t} signal={signal} />
                 return signal ? (
                   <Row key={check.id} lead={mark} title={signal.title}><p>{signal.detail}</p></Row>

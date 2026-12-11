@@ -89,6 +89,7 @@ const en = {
   promises: ['No account needed to check', 'We only keep what you choose to save', 'Guidance, not accusations'],
   account: {
     link: 'My account',
+    linkSignedIn: (email: string) => `My account, signed in as ${email}`,
     title: 'My account',
     lead: 'Save your checks and report sites that tried to scam you.',
     checking: 'Checking your session…',
@@ -236,6 +237,7 @@ const es: Strings = {
   promises: ['Sin cuenta para revisar', 'Solo guardamos lo que tú decidas guardar', 'Orientamos, no acusamos'],
   account: {
     link: 'Mi cuenta',
+    linkSignedIn: (email: string) => `Mi cuenta, sesión iniciada como ${email}`,
     title: 'Mi cuenta',
     lead: 'Guarda tus revisiones y reporta sitios que intentaron estafarte.',
     checking: 'Revisando tu sesión…',

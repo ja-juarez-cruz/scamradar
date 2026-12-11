@@ -27,6 +27,8 @@ export interface Finding {
   detail: string
   /** The target is on an official alert or phishing list: forces a high score. */
   critical?: boolean
+  /** Worth showing only when it found something, such as a store being verified: the app hides it otherwise. */
+  quiet?: boolean
 }
 
 export interface Signal extends Finding {

@@ -17,7 +17,7 @@ export function createVerifiedStoreValidator(id: string, radar: { es: string; en
       const store = domain ? stores.find(({ domains }) => domains.includes(domain)) : undefined
       if (!store) {
         return {
-          status: 'no_data', risk: null, confidence: 0,
+          status: 'no_data', risk: null, confidence: 0, quiet: true,
           title: pick(locale, 'No es una tienda verificada', 'Not a verified store'),
           detail: pick(locale, 'La mayoría de las tiendas reales todavía no están en la lista.', 'Most real stores are not on the list yet.'),
         }

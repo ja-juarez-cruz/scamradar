@@ -94,7 +94,13 @@ export default function App() {
             <a className="logo" href="#/"><Icon name="logo" size={28} />ScamRadar</a>
           )}
           <div className="end">
-          <a className="account-link" href="#/account" aria-label={t.account.link} aria-current={screen === 'account' ? 'page' : undefined}><Icon name="user" size={24} /></a>
+          {account.user ? (
+            <a className="account-link signed-in" href="#/account" title={account.user.email} aria-label={t.account.linkSignedIn(account.user.email ?? '')} aria-current={screen === 'account' ? 'page' : undefined}>
+              <span aria-hidden="true">{(account.user.email ?? '?').charAt(0).toUpperCase()}</span>
+            </a>
+          ) : (
+            <a className="account-link" href="#/account" aria-label={t.account.link} aria-current={screen === 'account' ? 'page' : undefined}><Icon name="user" size={24} /></a>
+          )}
           <div className="languages" role="group" aria-label={t.language}>
             {(['en', 'es'] as const).map((code) => (
               <button key={code} lang={code} aria-label={code === 'en' ? 'English' : 'Español'} aria-pressed={code === locale} onClick={() => changeLocale(code)}>

@@ -13,7 +13,7 @@ test('a verified store says so, with the month it was checked', async () => {
     title: 'Tienda verificada por Radar México',
     detail: 'En diciembre 2026 comprobamos que Animall controla este sitio. Aun así, revisa cada compra.',
   })
-  expect(await validator.run(urlContext('https://animall.shop'))).toMatchObject({ status: 'no_data' })
+  expect(await validator.run(urlContext('https://animall.shop'))).toMatchObject({ status: 'no_data', quiet: true })
 })
 
 test('lookalikes of a verified store are flagged, ordinary words are not', async () => {
