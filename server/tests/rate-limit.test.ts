@@ -20,16 +20,15 @@ test('each person has their own limit, and memory stays bounded', () => {
   expect(limiter.take('b', 0)).toBe(0)
 })
 
-test('trusts only the last address', () => {
-  expect(clientKey('192.0.2.2')).toBe('192.0.2.2')
-  expect(clientKey('1.1.1.1, 8.8.8.8,192.0.2.2')).toBe('192.0.2.2')
-  expect(clientKey('::ffff:192.0.2.2')).toBe('192.0.2.2')
-  for (const value of [undefined, '', 'x', '192.0.2.2, nope']) expect(clientKey(value)).toBe('unknown')
+test('reads the address CloudFront saw, without its port', () => {
+  expect(clientKey('192.0.2.2:51234')).toBe('192.0.2.2')
+  expect(clientKey('::ffff:192.0.2.2:443')).toBe('192.0.2.2')
+  for (const value of [undefined, '', 'x', '192.0.2.2', '192.0.2.2, 10.0.0.1:1']) expect(clientKey(value)).toBe('unknown')
 })
 
 test('groups IPv6 addresses of the same network', () => {
-  expect(clientKey('2001:0db8:85a3::8a2e:0370:7334')).toBe('2001:db8:85a3:0::/64')
-  expect(clientKey('2001:db8:85a3:0:ffff::1')).toBe('2001:db8:85a3:0::/64')
-  expect(clientKey('2001:db8:85a3:1::1')).not.toBe(clientKey('2001:db8:85a3:0::1'))
-  expect(clientKey('::1')).toBe('0:0:0:0::/64')
+  expect(clientKey('2001:0db8:85a3::8a2e:0370:7334:51234')).toBe('2001:db8:85a3:0::/64')
+  expect(clientKey('2001:db8:85a3:0:ffff::1:443')).toBe('2001:db8:85a3:0::/64')
+  expect(clientKey('2001:db8:85a3:1::1:443')).not.toBe(clientKey('2001:db8:85a3:0::1:443'))
+  expect(clientKey('::1:443')).toBe('0:0:0:0::/64')
 })

@@ -52,14 +52,15 @@ test('answers in the language asked for, with what to do after paying', async ()
 })
 
 test('limits one person without affecting the others, and a false address does not help', async () => {
-  const from = (address: string) => app.request('/api/check', { method: 'POST', headers: { 'x-forwarded-for': address }, body: '{}' })
-  for (let i = 0; i < 20; i++) expect((await from(`10.0.0.${i}, 192.0.2.1`)).status).toBe(400)
-  const limited = await from('10.0.0.99, 192.0.2.1')
+  const from = (address: string) =>
+    app.request('/api/check', { method: 'POST', headers: { 'cloudfront-viewer-address': address, 'x-forwarded-for': `10.0.0.${Math.random()}` }, body: '{}' })
+  for (let i = 0; i < 20; i++) expect((await from(`192.0.2.1:${1000 + i}`)).status).toBe(400)
+  const limited = await from('192.0.2.1:2000')
   expect(limited.status).toBe(429)
   expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
   expect(await limited.json()).toMatchObject({ error: 'rate_limited' })
-  expect((await from('192.0.2.2')).status).toBe(400)
-  expect((await app.request('/api/health', { headers: { 'x-forwarded-for': '192.0.2.1' } })).status).toBe(200)
+  expect((await from('192.0.2.2:1000')).status).toBe(400)
+  expect((await app.request('/api/health', { headers: { 'cloudfront-viewer-address': '192.0.2.1:1' } })).status).toBe(200)
 })
 
 test('health and packs respond', async () => {

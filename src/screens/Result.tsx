@@ -125,7 +125,7 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
 
         {result && (
           <>
-            {result.level !== 'low' && (
+            {(result.level === 'caution' || result.level === 'high') && (
               <div className="card rows">
                 <Row title={t.paid}>
                   <div>

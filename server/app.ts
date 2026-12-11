@@ -55,7 +55,7 @@ const tooLarge = { error: 'too_large', message: 'El texto es demasiado largo.' }
 
 // Runs before the body is read, so a rejected request costs almost nothing.
 app.use('/api/check', async (c, next) => {
-  const wait = checkLimiter.take(clientKey(c.req.header('x-forwarded-for')))
+  const wait = checkLimiter.take(clientKey(c.req.header('cloudfront-viewer-address')))
   if (wait === 0) return next()
   c.header('retry-after', String(wait))
   c.header('cache-control', 'no-store')

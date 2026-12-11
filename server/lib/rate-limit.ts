@@ -38,11 +38,14 @@ export class RateLimiter {
 }
 
 /**
- * Identifies who is calling from X-Forwarded-For. CloudFront appends the real address at
- * the end; anything before it was written by the caller and can be false.
+ * Identifies who is calling from CloudFront-Viewer-Address ("address:port"). CloudFront
+ * writes it from the connection and replaces any value the caller sends. X-Forwarded-For
+ * is not used: the caller can write its first entries, and Amplify appends three of its
+ * own servers after the real one. Without the header (local development) everyone shares
+ * one limit.
  */
-export function clientKey(forwardedFor: string | undefined): string {
-  const address = forwardedFor?.split(',').at(-1)?.trim().toLowerCase() ?? ''
+export function clientKey(viewerAddress: string | undefined): string {
+  const address = viewerAddress?.slice(0, viewerAddress.lastIndexOf(':')).trim().toLowerCase() ?? ''
   const version = isIP(address)
   if (version === 0) return 'unknown'
   if (version === 4) return address
