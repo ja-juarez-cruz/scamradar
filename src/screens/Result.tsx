@@ -98,6 +98,12 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
           </section>
         )}
 
+        {result?.inputType === 'image' && result.input && (
+          <div className="card rows">
+            <Row title={t.capture.read}><p className="target-text">{result.input}</p></Row>
+          </div>
+        )}
+
         {suggested && (
           <section className="hint">
             <p>{t.suggest(nameOf(suggested))}</p>

@@ -64,6 +64,17 @@
       ],
       "weight": 0.7,
       "timeout_ms": 8000
+    },
+    {
+      "id": "global.ai_image",
+      "label": {
+        "es": "Análisis de la captura con IA",
+        "en": "AI screenshot analysis"
+      },
+      "inputs": [
+        "image"
+      ],
+      "weight": 0.7
     }
   ],
   "brands": "data/brands.json",

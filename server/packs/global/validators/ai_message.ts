@@ -8,8 +8,8 @@ import { pick } from '../../../lib/i18n.ts'
  * safe" inside it. So a low answer stays below the confidence the engine needs to say
  * "low risk", and alone it can reach caution but never high risk.
  */
-const ALARM_CONFIDENCE = 0.75
-const REASSURANCE_CONFIDENCE = 0.5
+export const ALARM_CONFIDENCE = 0.75
+export const REASSURANCE_CONFIDENCE = 0.5
 
 interface Dependencies {
   configured: () => boolean

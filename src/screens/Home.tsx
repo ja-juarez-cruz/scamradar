@@ -55,6 +55,8 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
         <button className="button primary">{t.check}</button>
       </form>
 
+      <a className="button" href="#/capture">{t.capture.link}</a>
+
       {packs.length > 0 && (
         <section className="stack" aria-labelledby="countries">
           <h2 id="countries" className="label">{t.packs}</h2>

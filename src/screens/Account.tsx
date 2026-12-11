@@ -39,9 +39,18 @@ export function Account({ t, locale, account, hasResult }: Props) {
   )
 }
 
-function SignInForm({ t, locale, onSignedIn }: { t: Strings; locale: Locale; onSignedIn: () => Promise<void> }) {
+interface FormProps {
+  t: Strings
+  locale: Locale
+  onSignedIn: () => Promise<void>
+  startWith?: 'in' | 'up'
+  /** Where the verification email brings the person back. */
+  returnTo?: string
+}
+
+export function SignInForm({ t, locale, onSignedIn, startWith = 'in', returnTo }: FormProps) {
   const a = t.account
-  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [mode, setMode] = useState<'in' | 'up'>(startWith)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -52,7 +61,7 @@ function SignInForm({ t, locale, onSignedIn }: { t: Strings; locale: Locale; onS
     event.preventDefault()
     setBusy(true)
     setError(null)
-    const failure = mode === 'in' ? await signIn(email, password, locale) : await signUp(email, password, locale)
+    const failure = mode === 'in' ? await signIn(email, password, locale) : await signUp(email, password, locale, returnTo)
     setBusy(false)
     if (failure) return setError(failure)
     if (mode === 'up') {

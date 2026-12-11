@@ -37,7 +37,8 @@
         "en": "Risky payment requests"
       },
       "inputs": [
-        "text"
+        "text",
+        "image"
       ],
       "weight": 0.8
     },

@@ -4,6 +4,7 @@ import { fetchPacks } from './lib/api.ts'
 import { chooseLocale, strings } from './lib/i18n.ts'
 import { load, save } from './lib/storage.ts'
 import { Account } from './screens/Account.tsx'
+import { Capture } from './screens/Capture.tsx'
 import { AddRadar, VerifyStore } from './screens/AddRadar.tsx'
 import { Home } from './screens/Home.tsx'
 import { How, Packs } from './screens/Info.tsx'
@@ -37,10 +38,10 @@ export default function App() {
   const [packsFailed, setPacksFailed] = useState(false)
   const [active, setActive] = useState(initialPacks)
   const [draft, setDraft] = useState('')
-  const { state, run } = useCheck()
+  const { state, run, imagesLeft } = useCheck()
   const account = useAccount(locale)
   const t = strings[locale]
-  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'capture' || route === 'how' || (route === 'result' && state) ? route : 'home'
 
   const loadPacks = useCallback((signal: AbortSignal) => {
     fetchPacks(signal).then(setPacks, () => {
@@ -80,7 +81,8 @@ export default function App() {
     setLocale(next)
     save('locale', next)
     // The explanations come from the server, so ask for them again in the new language.
-    if (state) void run({ ...state.request, locale: next })
+    // Not for a screenshot: that would spend another of the person's daily ones.
+    if (state && !state.request.image) void run({ ...state.request, locale: next })
   }
 
   return (
@@ -89,7 +91,7 @@ export default function App() {
         <div className="bar">
           {screen === 'home' ? null : <a className="back" href={screen === 'add' || screen === 'store' ? '#/radars' : '#/'} aria-label={t.back}><Icon name="back" size={24} /></a>}
           {screen === 'result' && state ? (
-            <span className="target">{state.request.input.trim()}</span>
+            <span className="target">{state.request.image ? t.capture.target : state.request.input.trim()}</span>
           ) : (
             <a className="logo" href="#/"><Icon name="logo" size={28} />ScamRadar</a>
           )}
@@ -135,6 +137,12 @@ export default function App() {
       {screen === 'add' && <AddRadar t={t} locale={locale} />}
       {screen === 'store' && <VerifyStore t={t} locale={locale} />}
       {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} />}
+      {screen === 'capture' && (
+        <Capture t={t} locale={locale} account={account} imagesLeft={imagesLeft} onCheck={(image) => {
+          void run({ input: '', image, packs: active, locale })
+          location.hash = '#/result'
+        }} />
+      )}
       {screen === 'how' && <How t={t} />}
     </>
   )

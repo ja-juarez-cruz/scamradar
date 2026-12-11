@@ -3,7 +3,7 @@ import { reportTarget } from '../lib/shared-platforms.ts'
 import { pick } from '../lib/i18n.ts'
 import { parseInput, suggestPacks } from './input.ts'
 import { computeLevel, computeScore, type ScoredSignal } from './scoring.ts'
-import type { CheckContext, CheckResult, Finding, Level, Locale, Pack, PendingCheck, Signal } from './types.ts'
+import type { CheckContext, CheckResult, Finding, ImageReading, Level, Locale, Pack, PendingCheck, Signal } from './types.ts'
 
 export const VALIDATOR_TIMEOUT_MS = 5_000
 
@@ -18,6 +18,8 @@ export interface CheckOptions {
   onStart?: (checks: PendingCheck[]) => void | Promise<void>
   /** Called as each validator finishes, in finishing order. */
   onSignal?: (signal: Signal) => void | Promise<void>
+  /** A screenshot already read by the AI: it is checked as its text and its first link. */
+  image?: ImageReading
 }
 
 const HEADLINES: Record<Level, { es: string; en: string }> = {
@@ -66,9 +68,15 @@ async function runSafely(
   }
 }
 
+/** The words of the screenshot are its input; its first readable link is checked like any other. */
+function fromImage(reading: ImageReading) {
+  const url = reading.links.map((link) => parseInput(link).url).find((found) => found !== undefined)
+  return { input: reading.text, type: 'image' as const, url }
+}
+
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   const { locale, registry, signal: outer, timeoutMs = VALIDATOR_TIMEOUT_MS } = options
-  const parsed = parseInput(options.input)
+  const parsed = options.image ? fromImage(options.image) : parseInput(options.input)
   const active = [...registry.values()].filter(
     ({ manifest }) => manifest.always || options.packs.includes(manifest.pack_id),
   )
@@ -84,7 +92,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 
   const results = await Promise.all(
     jobs.map(async ({ validator, pack, always }) => {
-      const finding = await runSafely(validator.run, validator.id, { ...parsed, locale, hints, protectedDomains }, validator.timeout_ms ?? timeoutMs, outer)
+      const finding = await runSafely(validator.run, validator.id, { ...parsed, locale, hints, protectedDomains, image: options.image }, validator.timeout_ms ?? timeoutMs, outer)
       const signal: Signal = { validatorId: validator.id, pack, ...finding }
       await options.onSignal?.(signal)
       const scored: ScoredSignal = { signal, weight: validator.weight, inputs: validator.inputs }

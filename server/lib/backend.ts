@@ -11,7 +11,13 @@ export function backendRpc(): Rpc | undefined {
   if (!url) return undefined
   if (!rpc) {
     const client = createClient(url, { awsCredentialsProvider: fromNodeProviderChain() })
-    rpc = (name, args) => client.rpc(name, args)
+    // How long each call takes, without its arguments: evidence when a check times out.
+    rpc = async (name, args) => {
+      const started = Date.now()
+      const answer = await client.rpc(name, args)
+      console.log(JSON.stringify({ event: 'db_call', fn: name, ms: Date.now() - started, ok: !answer.error }))
+      return answer
+    }
   }
   return rpc
 }

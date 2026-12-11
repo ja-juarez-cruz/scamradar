@@ -2,6 +2,22 @@ export type InputType = 'url' | 'phone' | 'text' | 'image' | 'rfc' | 'app'
 export type Locale = 'es' | 'en'
 export type LocalText = Record<Locale, string>
 
+/** What the AI answers about a message. */
+export interface AiVerdict {
+  /** 0 (no scam signs) to 1 (clear scam signs). */
+  risk: number
+  title: string
+  detail: string
+}
+
+/** What the AI read in a screenshot of an ad, plus its verdict. */
+export interface ImageReading extends AiVerdict {
+  /** The words the ad shows, so the country checks can read them too. */
+  text: string
+  /** Web addresses written in the image, as shown. */
+  links: string[]
+}
+
 /** What the engine hands to every validator. */
 export interface CheckContext {
   input: string
@@ -13,6 +29,8 @@ export interface CheckContext {
   hints: string[]
   /** Official brand domains and verified stores of the active packs: reports do not lower them. */
   protectedDomains: string[]
+  /** For a screenshot: what the AI read in it. `input` is then its text, and `url` its first link. */
+  image?: ImageReading
   signal: AbortSignal
 }
 

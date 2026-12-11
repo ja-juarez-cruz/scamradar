@@ -52,9 +52,16 @@ export async function signIn(email: string, password: string, locale: Locale): P
 }
 
 /** With email verification on, no session comes back: the person confirms by email first. */
-export async function signUp(email: string, password: string, locale: Locale): Promise<AuthError | null> {
-  const { error } = await backend(locale).auth.signUp.email({ email, password, name: email.split('@')[0], callbackURL: `${location.origin}/#/account` })
+export async function signUp(email: string, password: string, locale: Locale, returnTo = '#/account'): Promise<AuthError | null> {
+  const { error } = await backend(locale).auth.signUp.email({ email, password, name: email.split('@')[0], callbackURL: `${location.origin}/${returnTo}` })
   return authError(error)
+}
+
+/** The person's current token, renewed by the client when it expires. */
+export async function accessToken(): Promise<string | null> {
+  if (!accountsAvailable) return null
+  const { data } = await backend().auth.getSession()
+  return data?.session?.access_token ?? null
 }
 
 export async function signOut(): Promise<void> {

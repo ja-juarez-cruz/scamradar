@@ -1,6 +1,8 @@
 import type { CheckEvent, CheckResult, Locale, PackInfo } from '../../server/engine/types.ts'
 
-export type CheckErrorCode = 'network' | 'too_large' | 'rate_limited' | 'server'
+export type CheckErrorCode = 'network' | 'too_large' | 'rate_limited' | 'server' | 'sign_in_required' | 'image_limit' | 'invalid_image' | 'ai_unavailable' | 'ai_failed'
+
+const IMAGE_ERRORS = new Set<string>(['sign_in_required', 'image_limit', 'invalid_image', 'ai_unavailable', 'ai_failed'])
 
 export class CheckError extends Error {
   readonly code: CheckErrorCode
@@ -35,16 +37,39 @@ export interface CheckRequest {
   input: string
   packs: string[]
   locale: Locale
+  /** A screenshot as base64 JPEG: sent to /api/check-image with the person's token. */
+  image?: string
 }
 
-export async function check(request: CheckRequest, signal: AbortSignal, onEvent: (event: CheckEvent) => void): Promise<CheckResult> {
+/** The stream's events, plus how many screenshots the person has left today. */
+export type ClientEvent = CheckEvent | { event: 'images_left'; left: number }
+
+export async function check(
+  request: CheckRequest,
+  signal: AbortSignal,
+  onEvent: (event: ClientEvent) => void,
+  token?: () => Promise<string | null>,
+): Promise<CheckResult> {
   try {
-    const response = await fetch('/api/check', {
+    const { image, ...rest } = request
+    const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/x-ndjson' }
+    if (image) {
+      const bearer = await token?.()
+      if (!bearer) throw new CheckError('sign_in_required')
+      headers.authorization = `Bearer ${bearer}`
+    }
+    const response = await fetch(image ? '/api/check-image' : '/api/check', {
       method: 'POST',
       signal,
-      headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' },
-      body: JSON.stringify({ ...request, input: encodeInput(request.input), encoding: 'base64url' }),
+      headers,
+      body: JSON.stringify(image ? { image, packs: rest.packs, locale: rest.locale } : { ...rest, input: encodeInput(rest.input), encoding: 'base64url' }),
     })
+    const left = response.headers.get('x-images-left')
+    if (left !== null) onEvent({ event: 'images_left', left: Number(left) })
+    if (!response.ok && image) {
+      const code = ((await response.json().catch(() => ({}))) as { error?: string }).error ?? ''
+      if (IMAGE_ERRORS.has(code)) throw new CheckError(code as CheckErrorCode)
+    }
     if (response.status === 413) throw new CheckError('too_large')
     if (response.status === 429) throw new CheckError('rate_limited')
     if (!response.ok || !response.body) throw new CheckError('server')

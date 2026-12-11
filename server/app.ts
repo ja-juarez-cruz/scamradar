@@ -3,8 +3,12 @@ import { bodyLimit } from 'hono/body-limit'
 import { stream } from 'hono/streaming'
 import { registry } from './engine/registry.ts'
 import { runCheck } from './engine/runner.ts'
-import type { CheckEvent, Locale, PackInfo, PendingCheck, Signal } from './engine/types.ts'
+import type { Context } from 'hono'
+import type { CheckEvent, ImageReading, Locale, PackInfo, PendingCheck, Signal } from './engine/types.ts'
+import { readAdImage, isAiConfigured } from './lib/ai.ts'
+import { takeAiCall } from './lib/ai-quota.ts'
 import { checkSummary } from './lib/check-log.ts'
+import { imageType, takeImageCall, verifyUser } from './lib/image-access.ts'
 import { clientKey, RateLimiter } from './lib/rate-limit.ts'
 
 const MAX_INPUT_CHARS = 5_000
@@ -57,23 +61,30 @@ app.get('/api/packs', (c) =>
 const tooLarge = { error: 'too_large', message: 'El texto es demasiado largo.' }
 
 // Runs before the body is read, so a rejected request costs almost nothing.
-app.use('/api/check', async (c, next) => {
+const limitPerPerson = async (c: Context, next: () => Promise<void>) => {
   const wait = checkLimiter.take(clientKey(c.req.header('cloudfront-viewer-address')))
   if (wait === 0) return next()
   c.header('retry-after', String(wait))
   c.header('cache-control', 'no-store')
   return c.json({ error: 'rate_limited', message: 'Hiciste muchas revisiones seguidas. Espera unos segundos.' }, 429)
-})
+}
+app.use('/api/check', limitPerPerson)
+app.use('/api/check-image', limitPerPerson)
 
 app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json(tooLarge, 413) }), async (c) => {
   const request = readRequest(await c.req.json().catch(() => null))
   if (!request) {
     return c.json({ error: 'invalid_request', message: `Pega un link, teléfono o texto de hasta ${MAX_INPUT_CHARS} caracteres.` }, 400)
   }
+  return respond(c, request)
+})
+
+/** Runs the check, as one JSON answer or as a stream of one event per line. */
+async function respond(c: Context, request: CheckRequest, image?: ImageReading) {
   c.header('cache-control', 'no-store')
   const started = Date.now()
   const finished = new Map<string, number>()
-  const options = { ...request, registry, signal: c.req.raw.signal }
+  const options = { ...request, image, registry, signal: c.req.raw.signal }
   const check = async (onSignal?: (signal: Signal) => Promise<void>, onStart?: (checks: PendingCheck[]) => Promise<void>) => {
     const result = await runCheck({
       ...options,
@@ -101,6 +112,50 @@ app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.js
     )
     await send({ event: 'result', result })
   })
+}
+
+const MAX_IMAGE_BYTES = 1_500_000
+
+/** What the screenshot route uses, replaceable in tests. */
+export const imageService = { verifyUser, takeImageCall, takeAiCall: () => takeAiCall(), configured: isAiConfigured, read: readAdImage }
+
+const refuse = (c: Context, status: 400 | 401 | 429 | 502 | 503, error: string, message: string) => {
+  c.header('cache-control', 'no-store')
+  return c.json({ error, message }, status)
+}
+
+/**
+ * A screenshot of an ad. Each one costs a Bedrock call, so it needs a signed-in person, and
+ * each gets IMAGES_PER_DAY. The image is read and dropped: it is never stored or logged.
+ */
+app.post('/api/check-image', bodyLimit({ maxSize: 2_200_000, onError: (c) => c.json(tooLarge, 413) }), async (c) => {
+  const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
+  const user = token ? await imageService.verifyUser(token) : null
+  if (!user) return refuse(c, 401, 'sign_in_required', 'Entra a tu cuenta para revisar capturas.')
+
+  const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null
+  const packs = Array.isArray(body?.packs) && body.packs.every((id) => typeof id === 'string') ? (body.packs as string[]) : []
+  const locale: Locale = body?.locale === 'en' ? 'en' : 'es'
+  const bytes = typeof body?.image === 'string' ? new Uint8Array(Buffer.from(body.image, 'base64')) : new Uint8Array()
+  const mediaType = bytes.length <= MAX_IMAGE_BYTES ? imageType(bytes) : null
+  if (!mediaType) return refuse(c, 400, 'invalid_image', 'Sube una imagen JPG, PNG o WebP de hasta 1.5 MB.')
+  if (!imageService.configured()) return refuse(c, 503, 'ai_unavailable', 'El análisis de capturas no está disponible.')
+
+  const quota = await imageService.takeImageCall(user)
+  if (quota === 'unavailable') return refuse(c, 503, 'ai_unavailable', 'No pudimos revisar capturas ahora.')
+  c.header('x-images-left', String(quota.left))
+  if (!quota.allowed) return refuse(c, 429, 'image_limit', 'Ya usaste tus capturas de hoy.')
+  if ((await imageService.takeAiCall()) !== 'allowed') return refuse(c, 503, 'ai_unavailable', 'Llegamos al límite de análisis de hoy.')
+
+  const hints = [...registry.values()].filter(({ manifest }) => manifest.always || packs.includes(manifest.pack_id)).flatMap(({ aiHints }) => aiHints)
+  let reading: ImageReading
+  try {
+    reading = await imageService.read({ image: bytes, mediaType, locale, hints, signal: AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(25_000)]) })
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'image_failed', error: error instanceof Error ? error.message.slice(0, 200) : 'unknown' }))
+    return refuse(c, 502, 'ai_failed', 'No pudimos leer la captura. Intenta de nuevo.')
+  }
+  return respond(c, { input: reading.text, packs, locale }, reading)
 })
 
 app.notFound((c) => c.json({ error: 'not_found', message: 'No existe esa ruta.' }, 404))
