@@ -3,7 +3,8 @@ import { bodyLimit } from 'hono/body-limit'
 import { stream } from 'hono/streaming'
 import { registry } from './engine/registry.ts'
 import { runCheck } from './engine/runner.ts'
-import type { CheckEvent, Locale, PackInfo } from './engine/types.ts'
+import type { CheckEvent, Locale, PackInfo, PendingCheck, Signal } from './engine/types.ts'
+import { checkSummary } from './lib/check-log.ts'
 import { clientKey, RateLimiter } from './lib/rate-limit.ts'
 
 const MAX_INPUT_CHARS = 5_000
@@ -68,9 +69,23 @@ app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.js
     return c.json({ error: 'invalid_request', message: `Pega un link, teléfono o texto de hasta ${MAX_INPUT_CHARS} caracteres.` }, 400)
   }
   c.header('cache-control', 'no-store')
+  const started = Date.now()
+  const finished = new Map<string, number>()
   const options = { ...request, registry, signal: c.req.raw.signal }
+  const check = async (onSignal?: (signal: Signal) => Promise<void>, onStart?: (checks: PendingCheck[]) => Promise<void>) => {
+    const result = await runCheck({
+      ...options,
+      onStart,
+      onSignal: async (signal) => {
+        finished.set(signal.validatorId, Date.now() - started)
+        await onSignal?.(signal)
+      },
+    })
+    console.log(JSON.stringify(checkSummary(result, finished, Date.now() - started, request.locale)))
+    return result
+  }
 
-  if (!c.req.header('accept')?.includes('application/x-ndjson')) return c.json(await runCheck(options))
+  if (!c.req.header('accept')?.includes('application/x-ndjson')) return c.json(await check())
 
   // One JSON object per line, sent as each validator finishes.
   c.header('content-type', 'application/x-ndjson; charset=utf-8')
@@ -78,11 +93,10 @@ app.post('/api/check', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.js
     const send = async (event: CheckEvent) => {
       await out.write(`${JSON.stringify(event)}\n`)
     }
-    const result = await runCheck({
-      ...options,
-      onStart: (checks) => send({ event: 'start', checks }),
-      onSignal: (signal) => send({ event: 'signal', signal }),
-    })
+    const result = await check(
+      (signal) => send({ event: 'signal', signal }),
+      (checks) => send({ event: 'start', checks }),
+    )
     await send({ event: 'result', result })
   })
 })

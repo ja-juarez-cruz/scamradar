@@ -16,5 +16,18 @@
   { "name": "SAT", "keywords": ["sat"], "domains": ["sat.gob.mx"], "allow": ["gob.mx"] },
   { "name": "CFE", "keywords": ["cfe"], "domains": ["cfe.mx"], "allow": ["gob.mx"] },
   { "name": "IMSS", "keywords": ["imss"], "domains": ["imss.gob.mx"], "allow": ["gob.mx"] },
-  { "name": "Infonavit", "keywords": ["infonavit"], "domains": ["infonavit.org.mx"] }
+  { "name": "Infonavit", "keywords": ["infonavit"], "domains": ["infonavit.org.mx"] },
+  {"name": "El Palacio de Hierro", "keywords": ["palaciodehierro", "elpalaciodehierro"], "domains": ["elpalaciodehierro.com"]},
+  {"name": "Sears", "keywords": ["sears"], "domains": ["sears.com.mx"], "allow": ["sears.com"]},
+  {"name": "Sanborns", "keywords": ["sanborns"], "domains": ["sanborns.com.mx"], "ignore": ["sanborn"]},
+  {"name": "Soriana", "keywords": ["soriana"], "domains": ["soriana.com"]},
+  {"name": "Chedraui", "keywords": ["chedraui"], "domains": ["chedraui.com.mx"]},
+  {"name": "Costco", "keywords": ["costco"], "domains": ["costco.com.mx"], "allow": ["costco.com", "costco.ca"]},
+  {"name": "The Home Depot", "keywords": ["homedepot"], "domains": ["homedepot.com.mx"], "allow": ["homedepot.com", "homedepot.ca"]},
+  {"name": "OXXO", "keywords": ["oxxo"], "domains": ["oxxo.com"]},
+  {"name": "Spin by OXXO", "keywords": ["spinbyoxxo"], "domains": ["spinbyoxxo.com.mx"]},
+  {"name": "Estafeta", "keywords": ["estafeta"], "domains": ["estafeta.com"]},
+  {"name": "Correos de México", "keywords": ["correosdemexico"], "domains": ["correosdemexico.gob.mx"], "allow": ["gob.mx"]},
+  {"name": "Totalplay", "keywords": ["totalplay"], "domains": ["totalplay.com.mx"]},
+  {"name": "izzi", "keywords": ["izzi"], "domains": ["izzi.mx"]}
 ]

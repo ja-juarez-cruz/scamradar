@@ -9,5 +9,11 @@
   { "name": "DHL", "keywords": ["dhl"], "domains": ["dhl.com"] },
   { "name": "FedEx", "keywords": ["fedex"], "domains": ["fedex.com"] },
   { "name": "Airbnb", "keywords": ["airbnb"], "domains": ["airbnb.com", "airbnb.mx", "airbnb.es"] },
-  { "name": "SHEIN", "keywords": ["shein"], "domains": ["shein.com", "shein.com.mx"] }
+  { "name": "SHEIN", "keywords": ["shein"], "domains": ["shein.com", "shein.com.mx"] },
+  {"name": "Samsung", "keywords": ["samsung"], "domains": ["samsung.com"]},
+  {"name": "Apple", "keywords": ["apple", "icloud"], "domains": ["apple.com", "icloud.com"]},
+  {"name": "Nike", "keywords": ["nike"], "domains": ["nike.com"]},
+  {"name": "Adidas", "keywords": ["adidas"], "domains": ["adidas.com", "adidas.mx"]},
+  {"name": "Temu", "keywords": ["temu"], "domains": ["temu.com"]},
+  {"name": "Spotify", "keywords": ["spotify"], "domains": ["spotify.com"]}
 ]

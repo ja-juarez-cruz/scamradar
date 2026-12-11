@@ -63,6 +63,20 @@ test('limits one person without affecting the others, and a false address does n
   expect((await app.request('/api/health', { headers: { 'cloudfront-viewer-address': '192.0.2.1:1' } })).status).toBe(200)
 })
 
+test('logs one summary per check, without what the person pasted', async () => {
+  mockRdap({ registered: daysAgo(6) })
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+  const input = 'Mi pedido 48213 de Ana: https://c0ppel.shop/pago?cliente=ana'
+  await (await check({ input, packs: ['mx'] }, 'application/x-ndjson')).text()
+  const lines = log.mock.calls.map(([line]) => String(line))
+  log.mockRestore()
+  expect(lines).toHaveLength(1)
+  const summary = JSON.parse(lines[0])
+  expect(summary).toMatchObject({ event: 'check_done', input_type: 'text', has_link: true, packs: ['global', 'mx'], level: 'high' })
+  expect(summary.checks.find(({ id }: { id: string }) => id === 'mx.brand_typosquat')).toMatchObject({ status: 'ok', risk: 0.95 })
+  for (const secret of ['c0ppel', 'ana', '48213', 'Coppel', 'pedido']) expect(lines[0].toLowerCase()).not.toContain(secret.toLowerCase())
+})
+
 test('health and packs respond', async () => {
   expect(await (await app.request('/api/health')).json()).toEqual({ status: 'ok' })
   const packs = (await (await app.request('/api/packs')).json()) as PackInfo[]
