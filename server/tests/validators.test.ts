@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { matchBrand } from '../lib/brands.ts'
 import { clearRdapCache } from '../lib/rdap.ts'
 import globalBrands from '../packs/global/data/brands.json'
-import domainAge from '../packs/global/validators/domain_age.ts'
+import domainAge, { createDomainAgeValidator } from '../packs/global/validators/domain_age.ts'
 import globalBrand from '../packs/global/validators/brand_typosquat.ts'
 import mxBrands from '../packs/mx/data/mx_brands.json'
 import mxBrand from '../packs/mx/validators/brand_typosquat.ts'
@@ -65,7 +65,12 @@ test('domain age asks for the registrable domain only, and caches it', async () 
 
 test('domain age has no data for unknown domains, hidden dates or TLDs without RDAP', async () => {
   mockRdap({ status: 404 })
-  expect((await domainAge.run(urlContext('https://no-existe.shop'))).status).toBe('no_data')
+  const gone = createDomainAgeValidator(async () => false)
+  expect(await gone.run(urlContext('https://no-existe.shop'))).toMatchObject({ status: 'ok', risk: 0.9, confidence: 0.8, title: 'El dominio no existe' })
+  const answering = createDomainAgeValidator(async () => true)
+  expect((await answering.run(urlContext('https://muy-nuevo.shop'))).status).toBe('no_data')
+  expect((await gone.run(urlContext('https://inventado.mx'))).title).toBe('El dominio no existe')
+  expect((await answering.run(urlContext('https://tienda.mx'))).status).toBe('no_data')
   mockRdap({})
   expect((await domainAge.run(urlContext('https://sin-fecha.shop'))).status).toBe('no_data')
   expect((await domainAge.run(urlContext('https://tienda.mx'))).status).toBe('no_data')

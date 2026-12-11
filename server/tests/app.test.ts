@@ -120,3 +120,12 @@ test('a clean site that a radar does not list can be proposed to it, never one w
   expect(young.score).toBeGreaterThan(0)
   expect(young.proposable).toEqual([])
 })
+
+test('a link to a domain that does not exist counts as an alert', async () => {
+  const dns = await import('node:dns/promises')
+  vi.mocked(dns.resolveNs).mockRejectedValueOnce(Object.assign(new Error('queryNs ENOTFOUND'), { code: 'ENOTFOUND' }))
+  mockRdap({ status: 404 })
+  const result = await checkUrl('https://dhl-entregas.com/pago')
+  expect(result.signals.find(({ validatorId }) => validatorId === 'global.domain_age')?.title).toBe('El dominio no existe')
+  expect(result).toMatchObject({ level: 'caution', score: 63 })
+})

@@ -30,5 +30,5 @@ export default defineConfig(({ isSsrBuild }) => ({
     'import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY': JSON.stringify(process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? ''),
   },
   build: { copyPublicDir: !isSsrBuild },
-  test: { include: ['server/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node' },
+  test: { include: ['server/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node', setupFiles: ['server/tests/setup.ts'] },
 }))
