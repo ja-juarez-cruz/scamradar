@@ -1,24 +1,37 @@
 [
   {
     "title": {
-      "es": "Presenta una queja",
-      "en": "File a complaint"
+      "es": "Presenta una queja en CONDUSEF",
+      "en": "File a complaint with CONDUSEF"
     },
     "detail": {
-      "es": "Si tu banco no lo resuelve, CONDUSEF atiende quejas sobre servicios financieros.",
-      "en": "If your bank does not solve it, CONDUSEF handles complaints about financial services."
+      "es": "Si pagaste con tu banco o tarjeta y no te lo resuelven, llama a CONDUSEF: te dicen cómo presentar la queja. En su portal de fraudes puedes ver si otros reportaron el mismo número o sitio.",
+      "en": "If you paid with your bank or card and they do not solve it, call CONDUSEF: they tell you how to file the complaint. Its fraud portal shows whether others reported the same number or site."
     },
-    "url": "https://www.condusef.gob.mx/"
+    "phone": "55 5340 0999",
+    "url": "https://phpapps.condusef.gob.mx/fraudes_financieros/index.php"
   },
   {
     "title": {
-      "es": "Repórtalo",
-      "en": "Report it"
+      "es": "Repórtalo a la Policía Cibernética",
+      "en": "Report it to the Cyber Police"
     },
     "detail": {
-      "es": "Avisa a la Policía Cibernética de tu estado. En la Ciudad de México pertenece a la SSC.",
-      "en": "Tell the Cyber Police in your state. In Mexico City it is part of the SSC."
+      "es": "En la Ciudad de México, llama a la Policía Cibernética de la SSC o escribe a policia.cibernetica@ssc.cdmx.gob.mx. En otro estado, busca la Policía Cibernética de tu estado.",
+      "en": "In Mexico City, call the SSC Cyber Police or write to policia.cibernetica@ssc.cdmx.gob.mx. In another state, look for your state's Cyber Police."
     },
-    "url": "https://www.ssc.cdmx.gob.mx/"
+    "phone": "55 5242 5100 ext. 5086",
+    "url": "https://www.ssc.cdmx.gob.mx/organizacion-policial/subsecretaria-de-inteligencia-e-investigacion-policial/policia-cibernetica"
+  },
+  {
+    "title": {
+      "es": "Llama al 088",
+      "en": "Call 088"
+    },
+    "detail": {
+      "es": "Es la atención ciudadana de la Guardia Nacional, en todo el país. Te orientan sobre fraudes en internet.",
+      "en": "The National Guard's citizen line, nationwide. They advise on online fraud."
+    },
+    "phone": "088"
   }
 ]

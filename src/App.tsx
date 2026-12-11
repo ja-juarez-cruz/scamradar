@@ -4,7 +4,6 @@ import { fetchPacks } from './lib/api.ts'
 import { chooseLocale, strings } from './lib/i18n.ts'
 import { load, save } from './lib/storage.ts'
 import { Account } from './screens/Account.tsx'
-import { Capture } from './screens/Capture.tsx'
 import { AddRadar, VerifyStore } from './screens/AddRadar.tsx'
 import { Home } from './screens/Home.tsx'
 import { How, Packs } from './screens/Info.tsx'
@@ -41,7 +40,9 @@ export default function App() {
   const { state, run, imagesLeft } = useCheck()
   const account = useAccount(locale)
   const t = strings[locale]
-  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'capture' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  // #/capture opens the home card on its screenshot tab, so a sign-up link can come back to it.
+  const tab = route === 'capture' ? 'image' : 'text'
 
   const loadPacks = useCallback((signal: AbortSignal) => {
     fetchPacks(signal).then(setPacks, () => {
@@ -116,6 +117,12 @@ export default function App() {
       {screen === 'home' && (
         <Home
           t={t} locale={locale} packs={packs} active={active} draft={draft} onDraft={setDraft} onCheck={start}
+          tab={tab} onTab={(next) => location.replace(next === 'image' ? '#/capture' : '#/')}
+          account={account} imagesLeft={imagesLeft}
+          onCheckImage={(image) => {
+            void run({ input: '', image, packs: active, locale })
+            location.hash = '#/result'
+          }}
           onToggle={(id) => choosePacks(active.includes(id) ? active.filter((other) => other !== id) : [...active, id])}
         />
       )}
@@ -139,12 +146,6 @@ export default function App() {
       {screen === 'add' && <AddRadar t={t} locale={locale} />}
       {screen === 'store' && <VerifyStore t={t} locale={locale} />}
       {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} />}
-      {screen === 'capture' && (
-        <Capture t={t} locale={locale} account={account} imagesLeft={imagesLeft} onCheck={(image) => {
-          void run({ input: '', image, packs: active, locale })
-          location.hash = '#/result'
-        }} />
-      )}
       {screen === 'how' && <How t={t} />}
     </>
   )

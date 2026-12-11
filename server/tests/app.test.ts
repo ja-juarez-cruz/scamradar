@@ -28,7 +28,7 @@ test('streams one line per event', async () => {
   mockRdap({ registered: daysAgo(6) })
   const response = await check({ input: 'liverpol.shop', packs: ['mx'] }, 'application/x-ndjson')
   const events = (await response.text()).trim().split('\n').map((line) => JSON.parse(line).event)
-  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'signal', 'signal', 'result'])
+  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'signal', 'signal', 'signal', 'result'])
 })
 
 test('accepts base64url input', async () => {
@@ -48,7 +48,7 @@ test('answers in the language asked for, with what to do after paying', async ()
   const english = (await (await check({ input: 'c0ppel.shop', packs: ['mx'], locale: 'en' })).json()) as CheckResult
   expect(english.headline).toBe('Don’t pay yet')
   expect(english.signals.find(({ validatorId }) => validatorId === 'mx.brand_typosquat')?.title).toBe('The address resembles Coppel')
-  expect(english.afterFraud.map(({ title }) => title)).toContain('File a complaint')
+  expect(english.afterFraud.map(({ title }) => title)).toContain('File a complaint with CONDUSEF')
   const global = (await (await check({ input: 'c0ppel.shop' })).json()) as CheckResult
   expect(global.afterFraud.map(({ title }) => title)).toEqual(['Llama a tu banco', 'Guarda las pruebas'])
 })
@@ -84,7 +84,7 @@ test('health and packs respond', async () => {
   const packs = (await (await app.request('/api/packs')).json()) as PackInfo[]
   expect(packs.map(({ id }) => id)).toEqual(['global', 'mx'])
   expect(packs[1].brands).toContain('Coppel')
-  expect(packs[1].links.map(({ url }) => url)).toContain('https://www.condusef.gob.mx/')
+  expect(packs[1].links.map(({ url }) => url)).toContain('https://phpapps.condusef.gob.mx/fraudes_financieros/index.php')
 })
 
 test('with Mexico Radar on, samsung.com.mx is a Samsung domain', async () => {
@@ -128,6 +128,14 @@ test('a link to a domain that does not exist counts as an alert', async () => {
   const result = await checkUrl('https://dhl-entregas.com/pago')
   expect(result.signals.find(({ validatorId }) => validatorId === 'global.domain_age')?.title).toBe('El dominio no existe')
   expect(result).toMatchObject({ level: 'caution', score: 63 })
+})
+
+test('a link to a bare IP is flagged without asking any registry', async () => {
+  const fetch = mockRdap({})
+  const result = await checkUrl('http://123.234.235.79/hacker')
+  expect(result.signals.find(({ validatorId }) => validatorId === 'global.ip_address')?.title).toBe('Lleva a una IP, no a un dominio')
+  expect(result).toMatchObject({ level: 'caution', score: 65, reportable: null })
+  expect(fetch.mock.calls.some(([input]) => String(input).includes('rdap'))).toBe(false)
 })
 
 test('the link kept for the history drops its query and fragment, also inside a message', async () => {

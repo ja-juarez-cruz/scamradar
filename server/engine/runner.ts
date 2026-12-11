@@ -117,7 +117,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     headline: pick(locale, HEADLINES[level].es, HEADLINES[level].en),
     signals: scored.map(({ signal }) => signal),
     afterFraud: active.flatMap(({ afterFraud }) =>
-      afterFraud.map(({ title, detail, url }) => ({ title: title[locale], detail: detail[locale], url })),
+      afterFraud.map(({ title, detail, url, phone }) => ({ title: title[locale], detail: detail[locale], url, phone })),
     ),
     degraded: scored.some(({ signal }) => signal.status === 'error'),
     reportable: parsed.url ? reportTarget(parsed.url.hostname) : null,

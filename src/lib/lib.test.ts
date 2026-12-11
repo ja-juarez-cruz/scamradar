@@ -3,7 +3,7 @@ import type { CheckResult } from '../../server/engine/types.ts'
 import { encodeInput, readEvents } from './api.ts'
 import { chooseLocale } from './i18n.ts'
 import { proposalUrl } from './proposal.ts'
-import { complaintSummary, defang, shareText } from './summary.ts'
+import { complaintSummary, defang, shareText, telHref } from './summary.ts'
 
 test('uses the saved language, then the browser, then English', () => {
   expect(chooseLocale('en', 'es-MX')).toBe('en')
@@ -52,4 +52,10 @@ test('the proposal opens a GitHub issue with the questions written', () => {
   expect(url.pathname).toBe('/owner/name/issues/new')
   expect(url.searchParams.get('title')).toBe('Nuevo radar: ')
   expect(url.searchParams.get('body')).toContain('## Dónde denunciar')
+})
+
+test('phone links dial the extension after a pause', () => {
+  expect(telHref('55 5242 5100 ext. 5086')).toBe('tel:5552425100,5086')
+  expect(telHref('088')).toBe('tel:088')
+  expect(telHref('+52 55 5340 0999')).toBe('tel:+525553400999')
 })

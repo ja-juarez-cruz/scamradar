@@ -1,7 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Locale, PackInfo } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { Flag, Icon } from '../ui.tsx'
+import type { Account } from '../useAccount.ts'
+import { SignInForm } from './Account.tsx'
+import { CapturePanel } from './Capture.tsx'
+
+export type Tab = 'text' | 'image'
+const TABS: Tab[] = ['text', 'image']
 
 const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com', social: 'instagram.com' } as const
 
@@ -14,10 +20,26 @@ interface Props {
   onDraft: (text: string) => void
   onToggle: (id: string) => void
   onCheck: (input: string) => void
+  /** One check at a time: a link or message, or a screenshot. Never both. */
+  tab: Tab
+  onTab: (tab: Tab) => void
+  account: Account
+  imagesLeft?: number
+  onCheckImage: (image: string) => void
 }
 
-export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onCheck }: Props) {
+export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onCheck, tab, onTab, account, imagesLeft, onCheckImage }: Props) {
   const [empty, setEmpty] = useState(false)
+  const tabs = useRef<Record<Tab, HTMLButtonElement | null>>({ text: null, image: null })
+  // Arrow keys move between tabs, as screen reader users expect from a tab list.
+  const onTabKey = (event: KeyboardEvent) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+    const next = event.key === 'Home' ? TABS[0] : event.key === 'End' ? TABS[TABS.length - 1] : step ? TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length] : null
+    if (!next) return
+    event.preventDefault()
+    onTab(next)
+    tabs.current[next]?.focus()
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (draft.trim()) onCheck(draft)
@@ -31,32 +53,47 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
         <p className="lead">{t.subtitle}</p>
       </div>
 
-      <form className="card ask" onSubmit={submit} noValidate>
-        <label htmlFor="input">{t.inputLabel}</label>
-        <textarea
-          id="input"
-          rows={3}
-          maxLength={5000}
-          value={draft}
-          placeholder={t.placeholder}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={empty}
-          aria-describedby={empty ? 'input-error' : undefined}
-          onChange={(event) => {
-            onDraft(event.target.value)
-            setEmpty(false)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
-          }}
-        />
-        {empty && <p id="input-error" className="field-error" role="alert">{t.empty}</p>}
-        <div className="pair">
-          <button className="button primary">{t.check}</button>
-          <a className="button" href="#/capture" aria-label={t.capture.link}><Icon name="camera" size={20} />{t.capture.short}</a>
+      <div className="card ask">
+        <div className="tabs" role="tablist" aria-label={t.tabs.label} onKeyDown={onTabKey}>
+          {TABS.map((id) => (
+            <button
+              key={id} id={`tab-${id}`} ref={(element) => { tabs.current[id] = element }} type="button" role="tab" className="tab"
+              aria-selected={tab === id} aria-controls={`panel-${id}`} tabIndex={tab === id ? 0 : -1} onClick={() => onTab(id)}
+            >
+              <Icon name={id === 'text' ? 'link' : 'camera'} size={18} />{t.tabs[id]}
+            </button>
+          ))}
         </div>
-      </form>
+        <form id="panel-text" className="stack" role="tabpanel" aria-labelledby="tab-text" hidden={tab !== 'text'} onSubmit={submit} noValidate>
+          <label htmlFor="input">{t.inputLabel}</label>
+          <textarea
+            id="input"
+            rows={3}
+            maxLength={5000}
+            value={draft}
+            placeholder={t.placeholder}
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-invalid={empty}
+            aria-describedby={empty ? 'input-error' : undefined}
+            onChange={(event) => {
+              onDraft(event.target.value)
+              setEmpty(false)
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
+            }}
+          />
+          {empty && <p id="input-error" className="field-error" role="alert">{t.empty}</p>}
+          <button className="button primary">{t.check}</button>
+        </form>
+        <div id="panel-image" className="stack" role="tabpanel" aria-labelledby="tab-image" hidden={tab !== 'image'}>
+          <CapturePanel t={t} account={account} imagesLeft={imagesLeft} onCheck={onCheckImage} />
+        </div>
+      </div>
+      {tab === 'image' && account.available && account.user === null && (
+        <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" returnTo="#/capture" />
+      )}
 
       {packs.length > 0 && (
         <section className="stack" aria-labelledby="countries">
@@ -77,7 +114,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
         </section>
       )}
 
-      <section className="stack" aria-labelledby="examples">
+      {tab === 'text' && <section className="stack" aria-labelledby="examples">
         <h2 id="examples" className="label">{t.tryExample}</h2>
         <div className="chips">
           {(Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[]).map((key) => (
@@ -86,7 +123,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
             </button>
           ))}
         </div>
-      </section>
+      </section>}
 
       <nav className="links">
         <a href="#/radars">{t.packs}</a>

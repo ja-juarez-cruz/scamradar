@@ -25,3 +25,9 @@ export function complaintSummary(result: CheckResult, locale: Locale, now: Date)
     t.legal,
   ].join('\n')
 }
+
+/** "55 5242 5100 ext. 5086" dials the number, waits, then dials the extension. */
+export const telHref = (phone: string) => {
+  const [number, extension] = phone.split(/ext\.?/i)
+  return `tel:${number.replace(/[^\d+]/g, '')}${extension ? `,${extension.replace(/\D/g, '')}` : ''}`
+}

@@ -88,3 +88,17 @@ test('a registry failure is an error, not a clean result', async () => {
   mockRdap({ status: 503 })
   await expect(domainAge.run(urlContext('https://tienda.shop'))).rejects.toThrow('503')
 })
+
+test('a link to a bare IP is a warning sign, but a local address is not a store', async () => {
+  const ip = (await import('../packs/global/validators/ip_address.ts')).default
+  const found = await ip.run(urlContext('http://123.234.235.79/hacker'))
+  expect(found).toMatchObject({ status: 'ok', risk: 0.9, title: 'Lleva a una IP, no a un dominio' })
+  // Written as one number, the browser still opens 123.234.235.79.
+  expect((await ip.run(urlContext('http://2078993231/x'))).detail).toContain('123.234.235.79')
+  expect((await ip.run(urlContext('http://[2001:db8::1]/login'))).risk).toBe(0.9)
+  for (const local of ['http://192.168.1.1/', 'http://127.0.0.1:8080/', 'http://[::1]/']) {
+    expect((await ip.run(urlContext(local))).risk, local).toBeNull()
+  }
+  expect((await ip.run(urlContext('https://coppel.com/'))).quiet).toBe(true)
+  expect((await domainAge.run(urlContext('http://123.234.235.79/hacker'))).quiet).toBe(true)
+})

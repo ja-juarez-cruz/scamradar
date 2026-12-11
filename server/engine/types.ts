@@ -47,6 +47,10 @@ export interface Finding {
   critical?: boolean
   /** Worth showing only when it found something, such as a store being verified: the app hides it otherwise. */
   quiet?: boolean
+  /** A pointer to an official place to look further, not a check: never scored, shown with an "i". */
+  info?: boolean
+  /** Official pages the person can open to check or report, such as a government lookup. */
+  links?: { label: string; url: string }[]
 }
 
 export interface Signal extends Finding {
@@ -132,6 +136,8 @@ export interface Resource {
   title: LocalText
   detail: LocalText
   url?: string
+  /** A number to call, as people write it: 55 5242 5100 ext. 5086. */
+  phone?: string
 }
 
 export interface Pack {
@@ -185,7 +191,7 @@ export interface CheckResult {
   scoreGlobalOnly: number
   headline: string
   signals: Signal[]
-  afterFraud: { title: string; detail: string; url?: string }[]
+  afterFraud: { title: string; detail: string; url?: string; phone?: string }[]
   /** True when at least one validator failed or timed out. */
   degraded: boolean
   /** What a signed-in person can report: the site's domain, or null when it cannot be told apart from others. */

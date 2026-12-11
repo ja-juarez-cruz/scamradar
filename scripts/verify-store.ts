@@ -40,7 +40,7 @@ const phishing = new FeedCache('https://raw.githubusercontent.com/openphish/publ
 const listed = matchFeed(await phishing.get(AbortSignal.timeout(15_000)), new URL(`https://${domain}/`))
 console.log(listed ? '✗ The site is on the OpenPhish list' : '✓ Not on the OpenPhish list')
 
-console.log('\nReview by hand before adding: contact page, privacy notice, returns policy, RFC.')
+console.log('\nReview by hand before adding: contact page, privacy notice, returns policy, tax ID (RFC in Mexico).')
 if (!proof || !site?.ok || listed) console.error('\nNot added.')
 if (!proof || !site?.ok || listed) process.exit(1)
 if (!values.add) process.exit(0)

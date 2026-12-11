@@ -52,6 +52,19 @@
         "url"
       ],
       "weight": 0.5
+    },
+    {
+      "id": "mx.condusef_phone",
+      "label": {
+        "es": "Números reportados a CONDUSEF",
+        "en": "Numbers reported to CONDUSEF"
+      },
+      "inputs": [
+        "phone",
+        "text",
+        "image"
+      ],
+      "weight": 0.1
     }
   ],
   "brands": "data/mx_brands.json",

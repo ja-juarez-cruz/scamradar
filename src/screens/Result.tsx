@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CheckResult, Locale, PackInfo, Signal } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
-import { complaintSummary, shareText } from '../lib/summary.ts'
+import { complaintSummary, shareText, telHref } from '../lib/summary.ts'
 import { Flag, Icon, PackBadge, Row } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
 import type { CheckState } from '../useCheck.ts'
@@ -18,6 +18,7 @@ interface Props {
 }
 
 const isAlert = ({ status, risk }: Signal) => status === 'ok' && (risk ?? 0) > 0
+
 
 function Verdict({ t, result }: { t: Strings; result: CheckResult }) {
   const unknown = result.level === 'inconclusive'
@@ -41,6 +42,7 @@ function Verdict({ t, result }: { t: Strings; result: CheckResult }) {
 function SignalMark({ t, signal }: { t: Strings; signal?: Signal }) {
   if (!signal) return <span className="mark pending" role="img" aria-label={t.marks.pending} />
   if (isAlert(signal)) return <span className="mark alert" role="img" aria-label={t.marks.alert}>!</span>
+  if (signal.info) return <span className="mark info" role="img" aria-label={t.marks.info}>i</span>
   if (signal.status === 'ok') return <span className="mark clear" role="img" aria-label={t.marks.clear}><Icon name="check" size={16} /></span>
   return <span className="mark none" role="img" aria-label={t.marks.none}>–</span>
 }
@@ -124,7 +126,14 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
                 if (signal?.quiet) return null
                 const mark = <SignalMark t={t} signal={signal} />
                 return signal ? (
-                  <Row key={check.id} lead={mark} title={signal.title}><p>{signal.detail}</p></Row>
+                  <Row key={check.id} lead={mark} title={signal.title}>
+                    <p>{signal.detail}</p>
+                    {signal.links && signal.links.length > 0 && (
+                      <div className="actions">
+                        {signal.links.map(({ label, url }) => <a key={url} className="button" href={url} target="_blank" rel="noreferrer">{label}</a>)}
+                      </div>
+                    )}
+                  </Row>
                 ) : (
                   <div key={check.id} className="row waiting-row">{mark}<span className="row-title">{check.label}</span></div>
                 )
@@ -139,10 +148,15 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
               <div className="card rows">
                 <Row title={t.paid}>
                   <div>
-                    {result.afterFraud.map(({ title, detail, url }, index) => (
+                    {result.afterFraud.map(({ title, detail, url, phone }, index) => (
                       <Row key={title} title={title} lead={<span className="number">{index + 1}</span>}>
                         <p>{detail}</p>
-                        {url && <a href={url} target="_blank" rel="noreferrer">{t.site}</a>}
+                        {(phone || url) && (
+                          <div className="actions">
+                            {phone && <a className="button" href={telHref(phone)}>{t.call(phone)}</a>}
+                            {url && <a href={url} target="_blank" rel="noreferrer">{t.site}</a>}
+                          </div>
+                        )}
                       </Row>
                     ))}
                   </div>

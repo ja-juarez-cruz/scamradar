@@ -31,8 +31,11 @@ export function createDomainAgeValidator(hasDns: (domain: string) => Promise<boo
   return {
     id: 'global.domain_age',
     async run({ url, locale, signal }) {
-      const domain = url && parse(url.hostname).domain
-      if (!domain) {
+      const host = url && parse(url.hostname)
+      // An IP has no registration date: global.ip_address explains that link instead.
+      if (host?.isIp) return { ...noData('', ''), quiet: true }
+      const domain = host?.domain
+      if (!url || !domain) {
         return noData(
           pick(locale, 'El enlace no usa un dominio', 'The link does not use a domain'),
           pick(locale, 'No hay una fecha de registro que consultar.', 'There is no registration date to look up.'),
