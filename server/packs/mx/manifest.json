@@ -29,6 +29,17 @@
         "url"
       ],
       "weight": 0.8
+    },
+    {
+      "id": "mx.payment_patterns",
+      "label": {
+        "es": "Formas de pago riesgosas",
+        "en": "Risky payment requests"
+      },
+      "inputs": [
+        "text"
+      ],
+      "weight": 0.8
     }
   ],
   "brands": "data/mx_brands.json",
