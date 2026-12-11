@@ -126,7 +126,9 @@ export default function App() {
           onAddPack={(id) => {
             const next = [...new Set([...state.request.packs, id])]
             choosePacks(next)
-            start(state.request.input, next)
+            // A screenshot is sent again: its text alone is not what the person checked.
+            if (state.request.image) void run({ ...state.request, packs: next })
+            else start(state.request.input, next)
           }}
         />
       )}

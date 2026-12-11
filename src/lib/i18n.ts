@@ -49,6 +49,7 @@ const en = {
   } satisfies Record<CheckErrorCode, string>,
   capture: {
     link: 'Check a screenshot of an ad',
+    short: 'Screenshot',
     title: 'Check a screenshot',
     lead: 'Upload a screenshot of an ad from Facebook, Instagram or Marketplace. We read its text and check its links.',
     whyTitle: 'Screenshots need an account',
@@ -218,6 +219,7 @@ const es: Strings = {
   },
   capture: {
     link: 'Revisar una captura de un anuncio',
+    short: 'Captura',
     title: 'Revisa una captura',
     lead: 'Sube la captura de un anuncio de Facebook, Instagram o Marketplace. Leemos su texto y revisamos sus links.',
     whyTitle: 'Las capturas necesitan una cuenta',

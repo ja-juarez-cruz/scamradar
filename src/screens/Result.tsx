@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { CheckResult, Locale, PackInfo, Signal } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { complaintSummary, shareText } from '../lib/summary.ts'
-import { Icon, PackBadge, Row } from '../ui.tsx'
+import { Flag, Icon, PackBadge, Row } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
 import type { CheckState } from '../useCheck.ts'
 import { SaveReport } from './SaveReport.tsx'
@@ -107,14 +107,14 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
         {suggested && (
           <section className="hint">
             <p>{t.suggest(nameOf(suggested))}</p>
-            <button className="button" onClick={() => onAddPack(suggested)}>{t.addRadar(radarOf(suggested))}</button>
+            <button className="button" onClick={() => onAddPack(suggested)}>{info(suggested)?.flag && <Flag flag={info(suggested)!.flag!} />}{t.addRadar(radarOf(suggested))}</button>
           </section>
         )}
 
         {groups.map((id) => (
           <section key={id} className="stack">
             <h2 className="group">
-              <PackBadge id={id} always={info(id)?.always ?? id === 'global'} />
+              <PackBadge id={id} always={info(id)?.always ?? id === 'global'} flag={info(id)?.flag} />
               {radarOf(id)}
               {result && <span>{t.alerts(signals.filter((signal) => signal.pack === id && isAlert(signal)).length)}</span>}
             </h2>

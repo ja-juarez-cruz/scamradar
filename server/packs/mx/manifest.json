@@ -58,5 +58,13 @@
   "after_fraud": "data/mx_resources.json",
   "ai_hints": "data/mx_ai_hints.json",
   "verified_stores": "data/mx_verified_stores.json",
-  "official_domains": "data/mx_official_domains.json"
+  "official_domains": "data/mx_official_domains.json",
+  "flag": {
+    "stripes": [
+      "#006847",
+      "#ffffff",
+      "#ce1126"
+    ],
+    "emblem": "#8a6a2b"
+  }
 }

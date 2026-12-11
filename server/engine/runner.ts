@@ -77,8 +77,11 @@ function fromImage(reading: ImageReading) {
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   const { locale, registry, signal: outer, timeoutMs = VALIDATOR_TIMEOUT_MS } = options
   const parsed = options.image ? fromImage(options.image) : parseInput(options.input)
+  // A screenshot costs one of the person's daily checks, so instead of suggesting a radar
+  // and checking it again, it gets the radars it suggests at once.
+  const chosen = options.image ? [...new Set([...options.packs, ...suggestPacks(parsed, registry.values())])] : options.packs
   const active = [...registry.values()].filter(
-    ({ manifest }) => manifest.always || options.packs.includes(manifest.pack_id),
+    ({ manifest }) => manifest.always || chosen.includes(manifest.pack_id),
   )
 
   const hints = active.flatMap(({ aiHints }) => aiHints)

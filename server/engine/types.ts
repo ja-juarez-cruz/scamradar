@@ -73,6 +73,11 @@ export interface Brand {
   exact?: boolean
 }
 
+export interface Flag {
+  stripes: string[]
+  emblem?: string
+}
+
 /** Domains a brand uses in one country. Matching stays with the brand's own list. */
 export interface OfficialDomains {
   name: string
@@ -116,6 +121,8 @@ export interface Manifest {
   after_fraud?: string
   ai_hints?: string
   verified_stores?: string
+  /** The country's flag as vertical stripes, with an optional emblem in the middle. */
+  flag?: Flag
   /** A global brand's domains in this country, such as samsung.com.mx. */
   official_domains?: string
 }
@@ -157,6 +164,7 @@ export interface PackInfo {
   verifiedStores: string[]
   /** The brands' official sites in this country, such as "Samsung: samsung.com.mx, samsung.com/mx". */
   officialSites: string[]
+  flag?: Flag
   /** Official sites where a scam can be reported. */
   links: { title: LocalText; url: string }[]
 }

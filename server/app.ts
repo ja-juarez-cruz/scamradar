@@ -52,6 +52,7 @@ app.get('/api/packs', (c) =>
       validators: validators.map(({ id, label }) => ({ id, label })),
       brands: brands.map(({ name }) => name),
       verifiedStores: verifiedStores.map(({ name }) => name),
+      flag: manifest.flag,
       officialSites: officialDomains.map(({ name, domains, urls = [] }) => `${name}: ${[...domains, ...urls].join(', ')}`),
       links: afterFraud.flatMap(({ title, url }) => (url ? [{ title, url }] : [])),
     })),

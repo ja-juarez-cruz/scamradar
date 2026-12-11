@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Locale, PackInfo } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
-import { Icon } from '../ui.tsx'
+import { Flag, Icon } from '../ui.tsx'
 
 const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com', social: 'instagram.com' } as const
 
@@ -52,10 +52,11 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
           }}
         />
         {empty && <p id="input-error" className="field-error" role="alert">{t.empty}</p>}
-        <button className="button primary">{t.check}</button>
+        <div className="pair">
+          <button className="button primary">{t.check}</button>
+          <a className="button" href="#/capture" aria-label={t.capture.link}><Icon name="camera" size={20} />{t.capture.short}</a>
+        </div>
       </form>
-
-      <a className="button" href="#/capture">{t.capture.link}</a>
 
       {packs.length > 0 && (
         <section className="stack" aria-labelledby="countries">
@@ -66,7 +67,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
                 <span key={pack.id} className="chip fixed"><Icon name="globe" size={16} />{t.radar(pack.name[locale])}</span>
               ) : (
                 <button key={pack.id} className="chip" aria-pressed={active.includes(pack.id)} onClick={() => onToggle(pack.id)}>
-                  {active.includes(pack.id) && <Icon name="check" size={16} />}
+                  {active.includes(pack.id) ? <Icon name="check" size={16} /> : pack.flag && <Flag flag={pack.flag} />}
                   {t.radar(pack.name[locale])}
                 </button>
               ),

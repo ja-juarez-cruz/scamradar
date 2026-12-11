@@ -109,3 +109,10 @@ test('the daily count comes from the database and says how many are left', async
   vi.spyOn(console, 'error').mockImplementation(() => {})
   expect(await takeImageCall('user-1', 10, async () => ({ data: null, error: { code: 'DB_UNAVAILABLE' } }))).toBe('unavailable')
 })
+
+test('a screenshot gets the radars it suggests at once, so it is never checked twice', async () => {
+  imageService.read = async () => ({ ...reading, links: ['ofertas-celulares.com.mx/iphone'] })
+  const result = (await (await send({ image, packs: [], locale: 'es' })).json()) as CheckResult
+  expect(result.packs).toContain('mx')
+  expect(result.suggestedPacks.filter((id) => !result.packs.includes(id))).toEqual([])
+})
