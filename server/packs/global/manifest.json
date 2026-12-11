@@ -21,6 +21,17 @@
       "weight": 0.6
     },
     {
+      "id": "global.openphish",
+      "label": {
+        "es": "Listas de phishing",
+        "en": "Phishing lists"
+      },
+      "inputs": [
+        "url"
+      ],
+      "weight": 1
+    },
+    {
       "id": "global.brand_typosquat",
       "label": {
         "es": "Marcas globales imitadas",

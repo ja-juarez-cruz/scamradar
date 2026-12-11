@@ -7,6 +7,12 @@ const PLATFORMS = new Set([
   'bit.ly', 'tinyurl.com', 't.co', 'cutt.ly', 'is.gd', 'rebrand.ly', 'linktr.ee',
 ])
 
+/** A site such as facebook.com itself, where one path is one person's page. */
+export function isOpenPlatform(hostname: string): boolean {
+  const host = parse(hostname, { allowPrivateDomains: true })
+  return host.isPrivate !== true && host.domain !== null && PLATFORMS.has(host.domain)
+}
+
 export function isSharedPlatform(hostname: string): boolean {
   const host = parse(hostname, { allowPrivateDomains: true })
   // isPrivate: hosting such as my-shop.vercel.app, where the owner of vercel.app is not the seller.

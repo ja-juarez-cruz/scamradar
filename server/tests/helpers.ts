@@ -22,6 +22,7 @@ export function fakePack(id: string, run: () => Promise<Finding>, always = false
 /** Replaces the network: IANA's server list plus one registry answer. */
 export function mockRdap(answer: { status?: number; registered?: Date }) {
   const mock = vi.fn(async (input: string | URL | Request) => {
+    if (String(input).includes('openphish')) return new Response('https://reported-phish.pages.dev/\n')
     if (String(input).includes('data.iana.org')) {
       return Response.json({ services: [[['shop', 'com'], ['https://rdap.test/']]] })
     }
