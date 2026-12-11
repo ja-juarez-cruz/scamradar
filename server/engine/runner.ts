@@ -121,6 +121,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     ),
     degraded: scored.some(({ signal }) => signal.status === 'error'),
     reportable: parsed.url ? reportTarget(parsed.url.hostname) : null,
+    link: parsed.url ? `${parsed.url.origin}${parsed.url.pathname}`.slice(0, 2048) : null,
     proposable:
       parsed.type === 'url' && parsed.url && level === 'low' && score === 0 && reportTarget(parsed.url.hostname) !== null
         ? active.filter((pack) => !pack.manifest.always && !isListed(parsed.url!, pack)).map(({ manifest }) => manifest.pack_id)

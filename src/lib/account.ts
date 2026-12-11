@@ -87,9 +87,21 @@ export async function history(): Promise<SavedCheck[]> {
   return (data ?? []) as SavedCheck[]
 }
 
-/** Keeps the link of a link check. Of a message, only its result: the text never leaves this page. */
+/**
+ * Whether this same result is already in the history: the latest entry for the link has
+ * the same level and score. A different result of the same link is worth keeping.
+ */
+export async function isSaved(result: CheckResult): Promise<boolean> {
+  if (!result.link) return false
+  const { data, error } = await backend().from('checks').select('level, score').eq('subject', result.link).order('created_at', { ascending: false }).limit(1)
+  fail('saved', error)
+  const latest = (data ?? [])[0] as { level: string; score: number } | undefined
+  return latest !== undefined && latest.level === result.level && latest.score === result.score
+}
+
+/** Keeps the link that was checked. Of a message or a screenshot, never its text. */
 export async function saveCheck(result: CheckResult): Promise<void> {
-  const subject = result.inputType === 'url' ? result.input.trim().slice(0, 2048) : null
+  const subject = result.link
   const { error } = await backend().from('checks').insert({ input_type: result.inputType, subject, level: result.level, score: result.score, packs: result.packs })
   fail('save', error)
 }

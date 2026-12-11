@@ -129,3 +129,9 @@ test('a link to a domain that does not exist counts as an alert', async () => {
   expect(result.signals.find(({ validatorId }) => validatorId === 'global.domain_age')?.title).toBe('El dominio no existe')
   expect(result).toMatchObject({ level: 'caution', score: 63 })
 })
+
+test('the link kept for the history drops its query and fragment, also inside a message', async () => {
+  expect((await checkUrl('https://www.tienda.shop/pago?correo=ana@mail.com#tarjeta')).link).toBe('https://www.tienda.shop/pago')
+  expect((await checkUrl('Paga hoy en https://tienda.shop/p?id=7 por favor')).link).toBe('https://tienda.shop/p')
+  expect((await checkUrl('Hola, ¿cómo estás?')).link).toBeNull()
+})

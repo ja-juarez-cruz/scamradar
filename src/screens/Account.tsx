@@ -104,7 +104,8 @@ function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; loca
     history().then(setItems, () => setFailed(true))
   }, [])
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
-  const label = ({ input_type, subject }: SavedCheck) => subject ?? (input_type === 'phone' ? a.phone : a.message)
+  const kind = ({ input_type }: SavedCheck) => (input_type === 'phone' ? a.phone : input_type === 'image' ? a.image : input_type === 'url' ? '' : a.message)
+  const label = (item: SavedCheck) => item.subject ?? kind(item)
 
   const remove = async (id: number) => {
     try {
@@ -145,7 +146,7 @@ function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; loca
                   <span className={`dot ${item.level}`} aria-hidden="true" />
                   <div>
                     <strong className="target-text">{label(item)}</strong>
-                    <span className="small">{t.levels[item.level]}{item.level === 'inconclusive' ? '' : ` · ${item.score}`} · {date.format(new Date(item.created_at))}</span>
+                    <span className="small">{item.subject && kind(item) ? `${kind(item)} · ` : ''}{t.levels[item.level]}{item.level === 'inconclusive' ? '' : ` · ${item.score}`} · {date.format(new Date(item.created_at))}</span>
                   </div>
                   <button className="text-button" onClick={() => void remove(item.id)} aria-label={`${a.remove}: ${label(item)}`}>{a.remove}</button>
                 </li>

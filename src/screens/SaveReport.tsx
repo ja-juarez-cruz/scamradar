@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { CheckResult } from '../../server/engine/types.ts'
-import { hasReported, propose, report, saveCheck, withdrawReport } from '../lib/account.ts'
+import { hasReported, isSaved, propose, report, saveCheck, withdrawReport } from '../lib/account.ts'
 import type { Strings } from '../lib/i18n.ts'
+import { Icon } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
 
 /** Nothing is stored until the person taps one of these. Give it a key per result, so it starts over. */
 export function SaveReport({ t, account, result, radarOf }: { t: Strings; account: Account; result: CheckResult; radarOf: (id: string) => string }) {
   const s = t.save
-  const [saved, setSaved] = useState(false)
+  /** null while it is being looked up. */
+  const [saved, setSaved] = useState<boolean | null>(null)
   const [reported, setReported] = useState<boolean | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -20,6 +22,9 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
   useEffect(() => {
     if (signedIn && domain) hasReported(domain).then(setReported, () => setReported(false))
   }, [signedIn, domain])
+  useEffect(() => {
+    if (signedIn) isSaved(result).then(setSaved, () => setSaved(false))
+  }, [signedIn, result])
 
   if (!account.available) return null
   if (!signedIn) {
@@ -41,10 +46,17 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
   return (
     <section className="card stack">
       <h2>{s.title}</h2>
-      <button className="button" disabled={busy || saved} onClick={() => void act(async () => {
-        await saveCheck(result)
-        setSaved(true)
-      })}>{saved ? s.saved : s.save}</button>
+      {saved ? (
+        <div className="saved">
+          <p className="small" role="status"><Icon name="check" size={16} /> {s.saved}</p>
+          <a className="text-button" href="#/account">{s.seeHistory}</a>
+        </div>
+      ) : (
+        <button className="button" disabled={busy || saved === null} onClick={() => void act(async () => {
+          await saveCheck(result)
+          setSaved(true)
+        })}>{s.save}</button>
+      )}
       {domain && (
         reported ? (
           <>

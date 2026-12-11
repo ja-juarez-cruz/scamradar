@@ -161,3 +161,5 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .hint h2 { margin: 0; font-size: 1.05rem; }
 .flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px #0000001f; }
 .button .icon, .button .flag { margin-right: 8px; }
+.saved { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.saved p { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--low-ink); font-weight: 700; }

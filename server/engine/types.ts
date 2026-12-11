@@ -190,6 +190,8 @@ export interface CheckResult {
   degraded: boolean
   /** What a signed-in person can report: the site's domain, or null when it cannot be told apart from others. */
   reportable: string | null
+  /** The link that was checked, without its query or fragment, which can carry personal data. */
+  link: string | null
   /** Country radars that could add this site to their list: only for a clean result of a site they do not list. */
   proposable: string[]
 }
