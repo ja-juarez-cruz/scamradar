@@ -11,16 +11,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/amazon-bedrock": "^5.0.160",
     "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
+    "@aws-sdk/credential-providers": "^3.1189.0",
     "@fontsource-variable/nunito": "^5.3.1",
     "@hono/node-server": "^2.1.11",
+    "ai": "^7.1.4",
     "hono": "^5.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tldts": "^7.6.6"
+    "tldts": "^7.6.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nodejs": "^1.0.0",

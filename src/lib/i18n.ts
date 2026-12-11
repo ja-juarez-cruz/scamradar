@@ -63,7 +63,7 @@ const en = {
   howTitle: 'From link to answer',
   steps: [
     ['Paste it', 'A link, or a message that has one.'],
-    ['We check globally', 'How old the domain is, and whether it imitates a global brand.'],
+    ['We check globally', 'How old the domain is, whether it imitates a brand, and what AI sees in the message.'],
     ['We add your country', 'Each radar knows the brands and official links of its country.'],
     ['You see why', 'A score from 0 to 100 and the reason behind each signal.'],
   ],
@@ -139,7 +139,7 @@ const es: Strings = {
   howTitle: 'Del link a la respuesta',
   steps: [
     ['Pégalo', 'Un link, o un mensaje que tenga uno.'],
-    ['Revisamos a nivel global', 'Qué tan nuevo es el dominio y si imita a una marca global.'],
+    ['Revisamos a nivel global', 'Qué tan nuevo es el dominio, si imita a una marca y qué ve la IA en el mensaje.'],
     ['Sumamos tu país', 'Cada radar conoce las marcas y los enlaces oficiales de su país.'],
     ['Ves por qué', 'Un puntaje de 0 a 100 y la razón de cada señal.'],
   ],

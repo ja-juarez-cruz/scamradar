@@ -71,6 +71,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     ({ manifest }) => manifest.always || options.packs.includes(manifest.pack_id),
   )
 
+  const hints = active.flatMap(({ aiHints }) => aiHints)
   const jobs = active.flatMap((pack) =>
     pack.validators
       .filter(({ inputs }) => inputs.includes(parsed.type) || (parsed.url !== undefined && inputs.includes('url')))
@@ -80,7 +81,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
 
   const results = await Promise.all(
     jobs.map(async ({ validator, pack, always }) => {
-      const finding = await runSafely(validator.run, validator.id, { ...parsed, locale }, timeoutMs, outer)
+      const finding = await runSafely(validator.run, validator.id, { ...parsed, locale, hints }, validator.timeout_ms ?? timeoutMs, outer)
       const signal: Signal = { validatorId: validator.id, pack, ...finding }
       await options.onSignal?.(signal)
       const scored: ScoredSignal = { signal, weight: validator.weight, inputs: validator.inputs }

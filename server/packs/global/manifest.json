@@ -30,6 +30,18 @@
         "url"
       ],
       "weight": 0.8
+    },
+    {
+      "id": "global.ai_message",
+      "label": {
+        "es": "Análisis del mensaje con IA",
+        "en": "AI message analysis"
+      },
+      "inputs": [
+        "text"
+      ],
+      "weight": 0.7,
+      "timeout_ms": 8000
     }
   ],
   "brands": "data/brands.json",

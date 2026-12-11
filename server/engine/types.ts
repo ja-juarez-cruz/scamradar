@@ -9,6 +9,8 @@ export interface CheckContext {
   type: InputType
   url?: URL
   locale: Locale
+  /** What the active packs tell the AI to watch for in their country. */
+  hints: string[]
   signal: AbortSignal
 }
 
@@ -54,6 +56,8 @@ export interface ManifestValidator {
   inputs: InputType[]
   /** The most this validator alone can add to the score, 0 to 1. */
   weight: number
+  /** For slower sources, such as an AI model. Defaults to the engine's. */
+  timeout_ms?: number
 }
 
 export interface Manifest {
@@ -69,6 +73,7 @@ export interface Manifest {
   /** Paths inside the pack folder. */
   brands?: string
   after_fraud?: string
+  ai_hints?: string
 }
 
 /** One thing to do after falling for a scam. */
@@ -83,6 +88,7 @@ export interface Pack {
   validators: (ManifestValidator & { run: Validator['run'] })[]
   brands: Brand[]
   afterFraud: Resource[]
+  aiHints: string[]
 }
 
 export type Level = 'low' | 'caution' | 'high' | 'inconclusive'

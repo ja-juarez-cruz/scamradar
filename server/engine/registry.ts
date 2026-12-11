@@ -36,6 +36,7 @@ export function buildRegistry(
       validators: declared,
       brands: list(manifest.brands) as Brand[],
       afterFraud: list(manifest.after_fraud) as Resource[],
+      aiHints: list(manifest.ai_hints) as string[],
     })
   }
   return packs

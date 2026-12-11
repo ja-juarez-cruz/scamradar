@@ -32,5 +32,6 @@
     }
   ],
   "brands": "data/mx_brands.json",
-  "after_fraud": "data/mx_resources.json"
+  "after_fraud": "data/mx_resources.json",
+  "ai_hints": "data/mx_ai_hints.json"
 }
