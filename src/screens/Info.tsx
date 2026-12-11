@@ -15,6 +15,7 @@ export function Packs({ t, locale, packs, failed, onRetry }: { t: Strings; local
                 <h2>{t.inside.checks}</h2>
                 <ul>{pack.validators.map(({ id, label }) => <li key={id}>{label[locale]}</li>)}</ul>
                 {pack.brands.length > 0 && <><h2>{t.inside.brands}</h2><p>{pack.brands.join(', ')}</p></>}
+                {pack.officialSites.length > 0 && <><h2>{t.inside.sites}</h2><ul>{pack.officialSites.map((site) => <li key={site}>{site}</li>)}</ul></>}
                 {pack.verifiedStores.length > 0 && <><h2>{t.inside.stores}</h2><p>{pack.verifiedStores.join(', ')}</p></>}
                 {pack.links.length > 0 && (
                   <>

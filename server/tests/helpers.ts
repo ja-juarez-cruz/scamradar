@@ -17,6 +17,7 @@ export function fakePack(id: string, run: () => Promise<Finding>, always = false
     afterFraud: [],
     aiHints: [],
     verifiedStores: [],
+    officialDomains: [],
   }]
 }
 

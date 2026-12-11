@@ -1,4 +1,4 @@
-import type { Brand, Manifest, Pack, Resource, Validator, VerifiedStore } from './types.ts'
+import type { Brand, Manifest, OfficialDomains, Pack, Resource, Validator, VerifiedStore } from './types.ts'
 
 type Files<T> = Record<string, T>
 
@@ -38,6 +38,7 @@ export function buildRegistry(
       afterFraud: list(manifest.after_fraud) as Resource[],
       aiHints: list(manifest.ai_hints) as string[],
       verifiedStores: list(manifest.verified_stores) as VerifiedStore[],
+      officialDomains: list(manifest.official_domains) as OfficialDomains[],
     })
   }
   return packs

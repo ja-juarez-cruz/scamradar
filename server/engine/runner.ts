@@ -1,3 +1,4 @@
+import { isListed } from '../lib/official-sites.ts'
 import { reportTarget } from '../lib/shared-platforms.ts'
 import { pick } from '../lib/i18n.ts'
 import { parseInput, suggestPacks } from './input.ts'
@@ -73,7 +74,7 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   )
 
   const hints = active.flatMap(({ aiHints }) => aiHints)
-  const protectedDomains = active.flatMap(({ brands, verifiedStores }) => [...brands, ...verifiedStores].flatMap(({ domains }) => domains))
+  const protectedDomains = active.flatMap(({ brands, verifiedStores, officialDomains }) => [...brands, ...verifiedStores, ...officialDomains].flatMap(({ domains }) => domains))
   const jobs = active.flatMap((pack) =>
     pack.validators
       .filter(({ inputs }) => inputs.includes(parsed.type) || (parsed.url !== undefined && inputs.includes('url')))
@@ -109,5 +110,9 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
     ),
     degraded: scored.some(({ signal }) => signal.status === 'error'),
     reportable: parsed.url ? reportTarget(parsed.url.hostname) : null,
+    proposable:
+      parsed.type === 'url' && parsed.url && level === 'low' && score === 0 && reportTarget(parsed.url.hostname) !== null
+        ? active.filter((pack) => !pack.manifest.always && !isListed(parsed.url!, pack)).map(({ manifest }) => manifest.pack_id)
+        : [],
   }
 }

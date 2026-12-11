@@ -152,7 +152,7 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
               </div>
             )}
             {result.degraded && <p className="small">{t.degraded}</p>}
-            <SaveReport key={`${result.input}|${result.packs.join()}`} t={t} account={account} result={result} />
+            <SaveReport key={`${result.input}|${result.packs.join()}`} t={t} account={account} result={result} radarOf={radarOf} />
             <div className="pair">
               <button className="button" onClick={() => share(shareText(result, locale))}>{t.share}</button>
               <a className="button primary" href="#/">{t.another}</a>

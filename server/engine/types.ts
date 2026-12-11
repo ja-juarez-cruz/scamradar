@@ -53,6 +53,14 @@ export interface Brand {
   exact?: boolean
 }
 
+/** Domains a brand uses in one country. Matching stays with the brand's own list. */
+export interface OfficialDomains {
+  name: string
+  domains: string[]
+  /** Country sections of a global site, as host and path without www: samsung.com/mx. */
+  urls?: string[]
+}
+
 /** A store whose owner proved they control its domain. */
 export interface VerifiedStore {
   name: string
@@ -88,6 +96,8 @@ export interface Manifest {
   after_fraud?: string
   ai_hints?: string
   verified_stores?: string
+  /** A global brand's domains in this country, such as samsung.com.mx. */
+  official_domains?: string
 }
 
 /** One thing to do after falling for a scam. */
@@ -104,6 +114,7 @@ export interface Pack {
   afterFraud: Resource[]
   aiHints: string[]
   verifiedStores: VerifiedStore[]
+  officialDomains: OfficialDomains[]
 }
 
 export type Level = 'low' | 'caution' | 'high' | 'inconclusive'
@@ -124,6 +135,8 @@ export interface PackInfo {
   validators: { id: string; label: LocalText }[]
   brands: string[]
   verifiedStores: string[]
+  /** The brands' official sites in this country, such as "Samsung: samsung.com.mx, samsung.com/mx". */
+  officialSites: string[]
   /** Official sites where a scam can be reported. */
   links: { title: LocalText; url: string }[]
 }
@@ -149,4 +162,6 @@ export interface CheckResult {
   degraded: boolean
   /** What a signed-in person can report: the site's domain, or null when it cannot be told apart from others. */
   reportable: string | null
+  /** Country radars that could add this site to their list: only for a clean result of a site they do not list. */
+  proposable: string[]
 }

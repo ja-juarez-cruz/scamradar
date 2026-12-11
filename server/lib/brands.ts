@@ -1,6 +1,7 @@
 import { domainToUnicode } from 'node:url'
 import { parse } from 'tldts'
-import type { Brand, Finding, Validator, VerifiedStore } from '../engine/types.ts'
+import type { Brand, Finding, OfficialDomains, Validator, VerifiedStore } from '../engine/types.ts'
+import { findOfficial } from './official-sites.ts'
 import { pick } from './i18n.ts'
 import { isSharedPlatform } from './shared-platforms.ts'
 
@@ -96,17 +97,37 @@ const SHORT_KEYWORD = 3
 const SHORT_CONFIDENCE = 0.5
 
 /** Builds a "does this imitate a brand?" validator. Each pack brings its own list. */
-export function createBrandValidator(id: string, brands: Brand[]): Validator {
+interface CountrySites {
+  sites: OfficialDomains[]
+  country: { es: string; en: string }
+}
+
+export function createBrandValidator(id: string, brands: Brand[], country?: CountrySites): Validator {
   return {
     id,
-    async run({ url, locale }): Promise<Finding> {
-      const match = url && matchBrand(url.hostname, brands)
+    async run({ url, locale, protectedDomains = [] }): Promise<Finding> {
+      const official = url && country && findOfficial(url, country.sites)
+      if (official && country) {
+        return {
+          status: 'ok', risk: 0, confidence: 0.9,
+          title: pick(locale, `Es el sitio de ${official.name} en ${country.country.es}`, `This is ${official.name}'s site in ${country.country.en}`),
+          detail: pick(locale, 'La dirección coincide con una que la marca usa en este país.', 'The address matches one the brand uses in this country.'),
+        }
+      }
+      const found = url && matchBrand(url.hostname, brands)
+      // A country radar can know a brand's local domain, such as samsung.com.mx.
+      const local = found && found.kind !== 'official' && protectedDomains.includes(parse(url.hostname).domain ?? '')
+      const match = local ? { ...found, kind: 'official' as const } : found
       // A verified store's own domain: the verified-store check already says so.
-      if (!match || (match.kind === 'official' && match.brand.exact)) {
+      if (!url || !match || (match.kind === 'official' && match.brand.exact)) {
         return {
           status: 'ok', risk: 0, confidence: 0.3,
           title: pick(locale, 'No imita a las marcas de nuestra lista', 'Does not imitate the brands on our list'),
-          detail: pick(locale, 'Nuestra lista no incluye todas las marcas, así que esto no garantiza que sea seguro.', 'Our list does not include every brand, so this does not guarantee it is safe.'),
+          detail: pick(
+            locale,
+            'Comparamos la dirección con las marcas que conocemos y no se parece a ninguna. Esta revisión solo busca imitaciones: las demás dicen más sobre el sitio.',
+            'We compared the address with the brands we know and it resembles none of them. This check only looks for imitations: the other checks say more about the site.',
+          ),
         }
       }
       const { name, domains } = match.brand
@@ -117,7 +138,9 @@ export function createBrandValidator(id: string, brands: Brand[]): Validator {
           title: pick(locale, `Es un dominio de ${name}`, `This is a ${name} domain`),
           detail: shared
             ? pick(locale, 'Cualquiera puede publicar ahí: verifica quién es el vendedor.', 'Anyone can post there: verify who the seller is.')
-            : pick(locale, 'La dirección coincide con una que usa la marca.', 'The address matches one the brand uses.'),
+            : local
+              ? pick(locale, 'La dirección coincide con una que la marca usa en este país.', 'The address matches one the brand uses in this country.')
+              : pick(locale, 'La dirección coincide con una que usa la marca.', 'The address matches one the brand uses.'),
         }
       }
       const { risk, confidence } = RISK[match.kind]

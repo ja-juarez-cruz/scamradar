@@ -86,3 +86,37 @@ test('health and packs respond', async () => {
   expect(packs[1].brands).toContain('Coppel')
   expect(packs[1].links.map(({ url }) => url)).toContain('https://www.condusef.gob.mx/')
 })
+
+test('with Mexico Radar on, samsung.com.mx is a Samsung domain', async () => {
+  const response = await app.request('/api/check', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ input: 'https://samsung.com.mx/', packs: ['mx'], locale: 'es' }),
+  })
+  const result = (await response.json()) as CheckResult
+  expect(result.signals.find(({ validatorId }) => validatorId === 'global.brand_typosquat')).toMatchObject({ risk: 0, title: 'Es un dominio de Samsung' })
+})
+
+const checkUrl = async (input: string) => {
+  const response = await app.request('/api/check', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ input, packs: ['mx'], locale: 'es' }),
+  })
+  return (await response.json()) as CheckResult
+}
+
+test('Mexico Radar knows samsung.com/mx, and does not offer to list it again', async () => {
+  mockRdap({ registered: daysAgo(12_000) })
+  const result = await checkUrl('https://www.samsung.com/mx/smartphones/')
+  expect(result.signals.find(({ validatorId }) => validatorId === 'mx.brand_typosquat')?.title).toBe('Es el sitio de Samsung en México')
+  expect(result).toMatchObject({ level: 'low', score: 0, proposable: [] })
+})
+
+test('a clean site that a radar does not list can be proposed to it, never one with an alert', async () => {
+  mockRdap({ registered: daysAgo(12_000) })
+  const clean = await checkUrl('https://www.tienda-de-barrio.com/inicio')
+  expect(clean).toMatchObject({ level: 'low', score: 0, proposable: ['mx'] })
+  mockRdap({ registered: daysAgo(6) })
+  const young = await checkUrl('https://www.tienda-nueva.com/inicio')
+  expect(young.score).toBeGreaterThan(0)
+  expect(young.proposable).toEqual([])
+})

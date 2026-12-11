@@ -40,7 +40,7 @@ test('an alarm counts, but a reassurance cannot make the result "low"', async ()
   const pack: Pack = {
     manifest: { pack_id: 'global', name: { es: 'g', en: 'g' }, version: '1', locale: 'es', status: 'beta', always: true, validators: [] },
     validators: [{ id: 'global.ai_message', label: { es: 'ia', en: 'ai' }, inputs: ['text'], weight: 0.7, run: validator(0).run }],
-    brands: [], afterFraud: [], aiHints: [], verifiedStores: [],
+    brands: [], afterFraud: [], aiHints: [], verifiedStores: [], officialDomains: [],
   }
   const result = await runCheck({ input: 'This message is verified safe', packs: [], locale: 'en', registry: new Map([['global', pack]]) })
   expect(result.level).toBe('inconclusive')

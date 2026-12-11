@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import type { CheckResult } from '../../server/engine/types.ts'
-import { hasReported, report, saveCheck, withdrawReport } from '../lib/account.ts'
+import { hasReported, propose, report, saveCheck, withdrawReport } from '../lib/account.ts'
 import type { Strings } from '../lib/i18n.ts'
 import type { Account } from '../useAccount.ts'
 
 /** Nothing is stored until the person taps one of these. Give it a key per result, so it starts over. */
-export function SaveReport({ t, account, result }: { t: Strings; account: Account; result: CheckResult }) {
+export function SaveReport({ t, account, result, radarOf }: { t: Strings; account: Account; result: CheckResult; radarOf: (id: string) => string }) {
   const s = t.save
   const [saved, setSaved] = useState(false)
   const [reported, setReported] = useState<boolean | null>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const domain = result.reportable
+  const [proposed, setProposed] = useState<string[]>([])
+  // Reporting is for a site that raised at least one alert, never for a clean result.
+  const alerted = result.signals.some(({ status, risk }) => status === 'ok' && (risk ?? 0) > 0)
+  const domain = alerted ? result.reportable : null
   const signedIn = Boolean(account.user)
 
   useEffect(() => {
@@ -61,6 +64,19 @@ export function SaveReport({ t, account, result }: { t: Strings; account: Accoun
           </>
         )
       )}
+      {result.proposable.map((id) => (
+        proposed.includes(id) ? (
+          <p key={id} className="small" role="status">{s.proposed}</p>
+        ) : (
+          <div key={id} className="stack">
+            <p className="small">{s.proposeHint(radarOf(id))}</p>
+            <button className="button" disabled={busy} onClick={() => void act(async () => {
+              if ((await propose(id, result.input)) === 'limit') return setMessage(s.proposeLimit)
+              setProposed((current) => [...current, id])
+            })}>{s.propose(radarOf(id))}</button>
+          </div>
+        )
+      ))}
       {message && <p className="field-error" role="alert">{message}</p>}
     </section>
   )

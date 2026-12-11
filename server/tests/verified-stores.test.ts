@@ -60,3 +60,11 @@ test('a redirect to another domain cannot answer for the store', async () => {
   })
   expect(await findProof('animall.com.mx', CODE, www)).toBe('file')
 })
+
+test('a country radar can add a global brand’s local domain', async () => {
+  const samsung = createBrandValidator('global.brand_typosquat', [{ name: 'Samsung', keywords: ['samsung'], domains: ['samsung.com'] }])
+  expect((await samsung.run(urlContext('https://samsung.com.mx/'))).risk).toBeGreaterThan(0)
+  const withMx = await samsung.run({ ...urlContext('https://www.samsung.com.mx/'), protectedDomains: ['samsung.com.mx'] })
+  expect(withMx).toMatchObject({ risk: 0, confidence: 0.9, title: 'Es un dominio de Samsung' })
+  expect((await samsung.run({ ...urlContext('https://samsung-ofertas.com.mx/'), protectedDomains: ['samsung.com.mx'] })).risk).toBeGreaterThan(0)
+})

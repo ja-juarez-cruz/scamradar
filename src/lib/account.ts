@@ -119,3 +119,17 @@ export async function withdrawReport(domain: string): Promise<void> {
   const { error } = await backend().from('reports').delete().eq('domain', domain)
   fail('withdraw', error)
 }
+
+/** The page's address without the query or fragment, which can carry personal data. */
+export const suggestionUrl = (input: string) => {
+  const url = new URL(input.trim())
+  return `https://${url.hostname.toLowerCase()}${url.pathname}`.slice(0, 300)
+}
+
+export async function propose(packId: string, input: string): Promise<'proposed' | 'limit'> {
+  const { error } = await backend().from('suggestions').insert({ pack_id: packId, url: suggestionUrl(input) })
+  if (!error || error.code === 'WRITE_CONFLICT') return 'proposed'
+  if (`${error.message}`.includes('suggestion_limit')) return 'limit'
+  fail('propose', error)
+  return 'proposed'
+}
