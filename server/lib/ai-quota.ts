@@ -1,29 +1,12 @@
-import { createClient } from '@aws-amplifygen3/backend-client-js'
-import { fromNodeProviderChain } from '@aws-sdk/credential-providers'
+import { backendRpc } from './backend.ts'
 
 /** Analyses per UTC day across every server, to cap what Bedrock can cost. */
 export const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 500)
 
 export type QuotaAnswer = 'allowed' | 'exhausted' | 'unavailable'
 
-type Rpc = (name: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>
-
-let defaultRpc: Rpc | undefined
-
-/** service_role, signed with the server's AWS role: no key exists to leak. */
-function backendRpc(): Rpc | undefined {
-  const url = process.env.AMPLIFY_BACKEND_URL
-  if (!url) return undefined
-  if (!defaultRpc) {
-    const client = createClient(url, { awsCredentialsProvider: fromNodeProviderChain() })
-    defaultRpc = (name, args) => client.rpc(name, args)
-  }
-  return defaultRpc
-}
-
 /**
- * Spends one analysis of today's quota. It is the only database call in a check, and it
- * happens only when the AI is about to run. Without a database, the AI does not run.
+ * Spends one analysis of today's quota. It happens only when the AI is about to run. Without a database, the AI does not run.
  */
 export async function takeAiCall(rpc = backendRpc(), limit = AI_DAILY_LIMIT): Promise<QuotaAnswer> {
   if (!rpc) return 'unavailable'

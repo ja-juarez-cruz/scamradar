@@ -3,13 +3,16 @@ import type { CheckResult, Locale, PackInfo, Signal } from '../../server/engine/
 import type { Strings } from '../lib/i18n.ts'
 import { complaintSummary, shareText } from '../lib/summary.ts'
 import { Icon, PackBadge, Row } from '../ui.tsx'
+import type { Account } from '../useAccount.ts'
 import type { CheckState } from '../useCheck.ts'
+import { SaveReport } from './SaveReport.tsx'
 
 interface Props {
   t: Strings
   locale: Locale
   packs: PackInfo[]
   state: CheckState
+  account: Account
   onRetry: () => void
   onAddPack: (id: string) => void
 }
@@ -42,7 +45,7 @@ function SignalMark({ t, signal }: { t: Strings; signal?: Signal }) {
   return <span className="mark none" role="img" aria-label={t.marks.none}>–</span>
 }
 
-export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
+export function Result({ t, locale, packs, state, account, onRetry, onAddPack }: Props) {
   const [notice, setNotice] = useState('')
   const { checks, signals, result, error } = state
 
@@ -149,6 +152,7 @@ export function Result({ t, locale, packs, state, onRetry, onAddPack }: Props) {
               </div>
             )}
             {result.degraded && <p className="small">{t.degraded}</p>}
+            <SaveReport key={`${result.input}|${result.packs.join()}`} t={t} account={account} result={result} />
             <div className="pair">
               <button className="button" onClick={() => share(shareText(result, locale))}>{t.share}</button>
               <a className="button primary" href="#/">{t.another}</a>

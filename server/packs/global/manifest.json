@@ -32,6 +32,17 @@
       "weight": 1
     },
     {
+      "id": "global.community_reports",
+      "label": {
+        "es": "Reportes de la comunidad",
+        "en": "Community reports"
+      },
+      "inputs": [
+        "url"
+      ],
+      "weight": 0.6
+    },
+    {
       "id": "global.brand_typosquat",
       "label": {
         "es": "Marcas globales imitadas",

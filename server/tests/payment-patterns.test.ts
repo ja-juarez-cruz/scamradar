@@ -3,7 +3,7 @@ import type { CheckContext } from '../engine/types.ts'
 import validator from '../packs/mx/validators/payment_patterns.ts'
 
 const check = (input: string, locale: CheckContext['locale'] = 'es') =>
-  validator.run({ input, type: 'text', locale, hints: [], signal: new AbortController().signal })
+  validator.run({ input, type: 'text', locale, hints: [], protectedDomains: [], signal: new AbortController().signal })
 
 test('the classic marketplace scam adds up all its signs', async () => {
   const finding = await check('Pantalla Samsung con 70% de descuento, SOLO HOY. Depósita en Oxxo a esta tarjeta')

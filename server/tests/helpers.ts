@@ -6,7 +6,7 @@ export const finding = (over: Partial<Finding> = {}): Finding => ({
 })
 
 export const urlContext = (link: string): CheckContext => ({
-  input: link, type: 'url', url: new URL(link), locale: 'es', hints: [], signal: new AbortController().signal,
+  input: link, type: 'url', url: new URL(link), locale: 'es', hints: [], protectedDomains: [], signal: new AbortController().signal,
 })
 
 export function fakePack(id: string, run: () => Promise<Finding>, always = false): [string, Pack] {

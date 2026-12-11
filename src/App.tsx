@@ -3,11 +3,13 @@ import type { Locale, PackInfo } from '../server/engine/types.ts'
 import { fetchPacks } from './lib/api.ts'
 import { chooseLocale, strings } from './lib/i18n.ts'
 import { load, save } from './lib/storage.ts'
+import { Account } from './screens/Account.tsx'
 import { AddRadar, VerifyStore } from './screens/AddRadar.tsx'
 import { Home } from './screens/Home.tsx'
 import { How, Packs } from './screens/Info.tsx'
 import { Result } from './screens/Result.tsx'
 import { Icon } from './ui.tsx'
+import { useAccount } from './useAccount.ts'
 import { useCheck } from './useCheck.ts'
 
 /** The link being checked never goes in the address: it would stay in the browser history. */
@@ -36,8 +38,9 @@ export default function App() {
   const [active, setActive] = useState(initialPacks)
   const [draft, setDraft] = useState('')
   const { state, run } = useCheck()
+  const account = useAccount(locale)
   const t = strings[locale]
-  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'how' || (route === 'result' && state) ? route : 'home'
 
   const loadPacks = useCallback((signal: AbortSignal) => {
     fetchPacks(signal).then(setPacks, () => {
@@ -90,12 +93,15 @@ export default function App() {
           ) : (
             <a className="logo" href="#/"><Icon name="logo" size={28} />ScamRadar</a>
           )}
+          <div className="end">
+          <a className="account-link" href="#/account" aria-label={t.account.link} aria-current={screen === 'account' ? 'page' : undefined}><Icon name="user" size={24} /></a>
           <div className="languages" role="group" aria-label={t.language}>
             {(['en', 'es'] as const).map((code) => (
               <button key={code} lang={code} aria-label={code === 'en' ? 'English' : 'Español'} aria-pressed={code === locale} onClick={() => changeLocale(code)}>
                 {code.toUpperCase()}
               </button>
             ))}
+          </div>
           </div>
         </div>
       </header>
@@ -107,7 +113,7 @@ export default function App() {
       )}
       {screen === 'result' && state && (
         <Result
-          t={t} locale={locale} packs={packs} state={state}
+          t={t} locale={locale} packs={packs} state={state} account={account}
           onRetry={() => void run(state.request)}
           onAddPack={(id) => {
             const next = [...new Set([...state.request.packs, id])]
@@ -122,6 +128,7 @@ export default function App() {
       }} />}
       {screen === 'add' && <AddRadar t={t} locale={locale} />}
       {screen === 'store' && <VerifyStore t={t} locale={locale} />}
+      {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} />}
       {screen === 'how' && <How t={t} />}
     </>
   )

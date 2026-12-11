@@ -6,7 +6,7 @@ import { analyzeMessage } from '../lib/ai.ts'
 import { takeAiCall } from '../lib/ai-quota.ts'
 import { createAiValidator } from '../packs/global/validators/ai_message.ts'
 
-const context = { input: 'Deposita hoy en OXXO', type: 'text' as const, locale: 'es' as const, hints: ['OXXO'], signal: new AbortController().signal }
+const context = { input: 'Deposita hoy en OXXO', type: 'text' as const, locale: 'es' as const, hints: ['OXXO'], protectedDomains: [], signal: new AbortController().signal }
 
 const model = (json: object) =>
   new MockLanguageModelV4({

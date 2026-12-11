@@ -18,3 +18,14 @@ export function isSharedPlatform(hostname: string): boolean {
   // isPrivate: hosting such as my-shop.vercel.app, where the owner of vercel.app is not the seller.
   return host.isPrivate === true || (host.domain !== null && PLATFORMS.has(host.domain))
 }
+
+/**
+ * What one report is about. On hosting such as my-shop.vercel.app it is that one site; on a
+ * social network or a link shortener nothing is, since a report would count against everyone there.
+ */
+export function reportTarget(hostname: string): string | null {
+  if (isOpenPlatform(hostname)) return null
+  const host = parse(hostname, { allowPrivateDomains: true })
+  if (host.isIp || !host.domain) return null
+  return (host.isPrivate ? host.hostname : host.domain)?.toLowerCase() ?? null
+}

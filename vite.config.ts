@@ -24,6 +24,11 @@ function apiDevServer(): Plugin {
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), apiDevServer()],
+  // Set by `local run` and by every deployment. Only these two reach the browser.
+  define: {
+    'import.meta.env.AMPLIFY_BACKEND_URL': JSON.stringify(process.env.AMPLIFY_BACKEND_URL ?? ''),
+    'import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY': JSON.stringify(process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? ''),
+  },
   build: { copyPublicDir: !isSsrBuild },
   test: { include: ['server/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node' },
 }))

@@ -28,7 +28,7 @@ test('streams one line per event', async () => {
   mockRdap({ registered: daysAgo(6) })
   const response = await check({ input: 'liverpol.shop', packs: ['mx'] }, 'application/x-ndjson')
   const events = (await response.text()).trim().split('\n').map((line) => JSON.parse(line).event)
-  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'signal', 'result'])
+  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'signal', 'signal', 'result'])
 })
 
 test('accepts base64url input', async () => {

@@ -11,6 +11,8 @@ export interface CheckContext {
   locale: Locale
   /** What the active packs tell the AI to watch for in their country. */
   hints: string[]
+  /** Official brand domains and verified stores of the active packs: reports do not lower them. */
+  protectedDomains: string[]
   signal: AbortSignal
 }
 
@@ -145,4 +147,6 @@ export interface CheckResult {
   afterFraud: { title: string; detail: string; url?: string }[]
   /** True when at least one validator failed or timed out. */
   degraded: boolean
+  /** What a signed-in person can report: the site's domain, or null when it cannot be told apart from others. */
+  reportable: string | null
 }
