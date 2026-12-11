@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build && vite build --ssr server/index.ts --outDir dist-server",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify-store": "node scripts/verify-store.ts"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.160",

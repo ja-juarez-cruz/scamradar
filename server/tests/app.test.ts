@@ -28,7 +28,7 @@ test('streams one line per event', async () => {
   mockRdap({ registered: daysAgo(6) })
   const response = await check({ input: 'liverpol.shop', packs: ['mx'] }, 'application/x-ndjson')
   const events = (await response.text()).trim().split('\n').map((line) => JSON.parse(line).event)
-  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'result'])
+  expect(events).toEqual(['start', 'signal', 'signal', 'signal', 'signal', 'signal', 'result'])
 })
 
 test('accepts base64url input', async () => {
@@ -47,7 +47,7 @@ test('answers in the language asked for, with what to do after paying', async ()
   mockRdap({ registered: daysAgo(6) })
   const english = (await (await check({ input: 'c0ppel.shop', packs: ['mx'], locale: 'en' })).json()) as CheckResult
   expect(english.headline).toBe('Don’t pay yet')
-  expect(english.signals.at(-1)?.title).toBe('The address resembles Coppel')
+  expect(english.signals.find(({ validatorId }) => validatorId === 'mx.brand_typosquat')?.title).toBe('The address resembles Coppel')
   expect(english.afterFraud.map(({ title }) => title)).toContain('File a complaint')
   const global = (await (await check({ input: 'c0ppel.shop' })).json()) as CheckResult
   expect(global.afterFraud.map(({ title }) => title)).toEqual(['Llama a tu banco', 'Guarda las pruebas'])

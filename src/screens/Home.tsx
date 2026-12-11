@@ -87,6 +87,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
 
       <nav className="links">
         <a href="#/radars">{t.packs}</a>
+        <a href="#/store">{t.verifyStore}</a>
         <a href="#/how">{t.how}</a>
       </nav>
     </main>

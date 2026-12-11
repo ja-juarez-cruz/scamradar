@@ -39,7 +39,7 @@ app.get('/api/health', (c) => c.json({ status: 'ok' }))
 
 app.get('/api/packs', (c) =>
   c.json(
-    [...registry.values()].map(({ manifest, validators, brands, afterFraud }): PackInfo => ({
+    [...registry.values()].map(({ manifest, validators, brands, afterFraud, verifiedStores }): PackInfo => ({
       id: manifest.pack_id,
       name: manifest.name,
       version: manifest.version,
@@ -47,6 +47,7 @@ app.get('/api/packs', (c) =>
       always: manifest.always === true,
       validators: validators.map(({ id, label }) => ({ id, label })),
       brands: brands.map(({ name }) => name),
+      verifiedStores: verifiedStores.map(({ name }) => name),
       links: afterFraud.flatMap(({ title, url }) => (url ? [{ title, url }] : [])),
     })),
   ),

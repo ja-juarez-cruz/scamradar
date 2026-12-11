@@ -1,6 +1,6 @@
 import { domainToUnicode } from 'node:url'
 import { parse } from 'tldts'
-import type { Brand, Finding, Validator } from '../engine/types.ts'
+import type { Brand, Finding, Validator, VerifiedStore } from '../engine/types.ts'
 import { pick } from './i18n.ts'
 import { isSharedPlatform } from './shared-platforms.ts'
 
@@ -40,9 +40,10 @@ export function editDistance(a: string, b: string): number {
 
 const allowedTypos = (length: number) => (length >= 9 ? 2 : length >= 6 ? 1 : 0)
 
-function compare(words: string[], labels: string[], keyword: string, ignore: string[]): MatchKind | null {
+function compare(words: string[], labels: string[], keyword: string, ignore: string[], exact = false): MatchKind | null {
   if (words.includes(keyword)) return 'name'
   if (words.some((word) => unmask(word) === keyword)) return 'lookalike'
+  if (exact) return null
   const isTypo = (word: string) =>
     !ignore.includes(word) && word[0] === keyword[0] && editDistance(unmask(word), keyword) <= allowedTypos(keyword.length)
   if (words.some(isTypo)) return 'typo'
@@ -66,11 +67,21 @@ export function matchBrand(hostname: string, brands: Brand[]): BrandMatch | null
     if (brand.domains.includes(host.domain)) return { brand, kind: 'official' }
     if (brand.allow?.includes(host.domain) || brand.allow?.includes(host.publicSuffix)) continue
     for (const keyword of brand.keywords) {
-      const kind = compare(words, labels, keyword, brand.ignore ?? [])
+      const kind = compare(words, labels, keyword, brand.ignore ?? [], brand.exact)
       if (kind && (!best || STRENGTH.indexOf(kind) > STRENGTH.indexOf(best.kind))) best = { brand, kind, keyword }
     }
   }
   return best
+}
+
+/** Verified stores are protected too, but their names can be ordinary words ("animall"). */
+export function storesAsBrands(stores: VerifiedStore[]): Brand[] {
+  return stores.map(({ name, domains }) => ({
+    name,
+    domains,
+    exact: true,
+    keywords: [...new Set(domains.map((domain) => (parse(domain).domainWithoutSuffix ?? '').replaceAll('-', '')).filter((word) => word.length >= 5))],
+  }))
 }
 
 const RISK: Record<Exclude<MatchKind, 'official'>, { risk: number; confidence: number }> = {
@@ -90,7 +101,8 @@ export function createBrandValidator(id: string, brands: Brand[]): Validator {
     id,
     async run({ url, locale }): Promise<Finding> {
       const match = url && matchBrand(url.hostname, brands)
-      if (!match) {
+      // A verified store's own domain: the verified-store check already says so.
+      if (!match || (match.kind === 'official' && match.brand.exact)) {
         return {
           status: 'ok', risk: 0, confidence: 0.3,
           title: pick(locale, 'No imita a las marcas de nuestra lista', 'Does not imitate the brands on our list'),

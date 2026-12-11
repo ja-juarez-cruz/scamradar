@@ -47,6 +47,17 @@ export interface Brand {
   allow?: string[]
   /** Ordinary words that look like a typo of a keyword. */
   ignore?: string[]
+  /** Match only the exact name or disguised letters, never typos: for names close to common words. */
+  exact?: boolean
+}
+
+/** A store whose owner proved they control its domain. */
+export interface VerifiedStore {
+  name: string
+  domains: string[]
+  /** YYYY-MM-DD of the last ownership check. */
+  verified_on: string
+  proof: 'dns' | 'file'
 }
 
 export interface ManifestValidator {
@@ -74,6 +85,7 @@ export interface Manifest {
   brands?: string
   after_fraud?: string
   ai_hints?: string
+  verified_stores?: string
 }
 
 /** One thing to do after falling for a scam. */
@@ -89,6 +101,7 @@ export interface Pack {
   brands: Brand[]
   afterFraud: Resource[]
   aiHints: string[]
+  verifiedStores: VerifiedStore[]
 }
 
 export type Level = 'low' | 'caution' | 'high' | 'inconclusive'
@@ -108,6 +121,7 @@ export interface PackInfo {
   always: boolean
   validators: { id: string; label: LocalText }[]
   brands: string[]
+  verifiedStores: string[]
   /** Official sites where a scam can be reported. */
   links: { title: LocalText; url: string }[]
 }
