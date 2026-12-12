@@ -25,7 +25,7 @@ The wording is never accusatory: it is guidance, not a verdict on anyone.
 
 Checking links and messages needs no account. Signing up adds:
 
-- **History** of checked links (only what the person chooses to save).
+- **History** of checked links for signed-in people: one entry per link, updated when it is checked again, and a tap checks it again.
 - **Community reports** of suspicious domains (10 a day per person). Three or more reports raise the score for everyone.
 - **Screenshot checks** (10 a day), because each one calls a vision model.
 - **Suggestions** of official sites a radar is missing.

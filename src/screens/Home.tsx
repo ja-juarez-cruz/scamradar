@@ -9,7 +9,7 @@ import { CapturePanel } from './Capture.tsx'
 export type Tab = 'text' | 'image'
 const TABS: Tab[] = ['text', 'image']
 
-const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com', social: 'instagram.com' } as const
+const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com' } as const
 
 interface Props {
   t: Strings
@@ -49,6 +49,19 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
     onTab(next)
     tabs.current[next]?.focus()
   }
+  const input = useRef<HTMLTextAreaElement>(null)
+  // An example goes into the box, so people see what is checked; they press Check themselves.
+  const tryExample = (example: string) => {
+    onDraft(example)
+    setEmpty(false)
+    const box = input.current
+    if (!box) return
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    box.focus({ preventScroll: true })
+    box.classList.remove('filled')
+    void box.offsetWidth
+    box.classList.add('filled')
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (draft.trim()) onCheck(draft)
@@ -60,6 +73,15 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
       <div>
         <h1 tabIndex={-1}>{t.title}</h1>
         <p className="lead">{t.subtitle}</p>
+        {tab === 'text' && <p className="examples small">
+          {t.tryExample}{' '}
+          {(Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[]).map((key, index) => (
+            <span key={key}>
+              {index > 0 && ` ${t.or} `}
+              <button type="button" className="text-link" onClick={() => tryExample(EXAMPLES[key])} title={t.examples[key]} aria-label={`${t.examples[key]}: ${EXAMPLES[key]}`}>{EXAMPLES[key]}</button>
+            </span>
+          ))}
+        </p>}
       </div>
 
       <div className="card ask">
@@ -77,6 +99,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
           <label htmlFor="input">{t.inputLabel}</label>
           <textarea
             id="input"
+            ref={input}
             rows={3}
             maxLength={5000}
             value={draft}
@@ -123,16 +146,6 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
         </section>
       )}
 
-      {tab === 'text' && <section className="stack" aria-labelledby="examples">
-        <h2 id="examples" className="label">{t.tryExample}</h2>
-        <div className="chips">
-          {(Object.keys(EXAMPLES) as (keyof typeof EXAMPLES)[]).map((key) => (
-            <button key={key} className="chip" onClick={() => { onDraft(EXAMPLES[key]); onCheck(EXAMPLES[key]) }}>
-              {t.examples[key]}
-            </button>
-          ))}
-        </div>
-      </section>}
 
       <nav className="links">
         <a href="#/radars">{t.packs}</a>

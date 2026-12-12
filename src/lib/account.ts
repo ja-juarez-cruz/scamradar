@@ -82,33 +82,42 @@ const fail = (what: string, error: { code?: string; message?: string } | null) =
   if (error) throw new Error(`${what}: ${error.code ?? ''} ${error.message ?? ''}`)
 }
 
+/** The latest entry for each link, newest first. Entries saved twice before updates existed show once. */
 export async function history(): Promise<SavedCheck[]> {
-  const { data, error } = await backend().from('checks').select('id, input_type, subject, level, score, created_at').order('created_at', { ascending: false }).limit(50)
+  const { data, error } = await backend().from('checks').select('id, input_type, subject, level, score, created_at').order('created_at', { ascending: false }).limit(100)
   fail('history', error)
-  return (data ?? []) as SavedCheck[]
+  const seen = new Set<string>()
+  return ((data ?? []) as SavedCheck[]).filter(({ subject }) => {
+    if (!subject) return true
+    if (seen.has(subject)) return false
+    seen.add(subject)
+    return true
+  }).slice(0, 50)
 }
 
 /**
- * Whether this same result is already in the history: the latest entry for the link has
- * the same level and score. A different result of the same link is worth keeping.
+ * Keeps a finished check of a link in the person's history: the link's entry gets the new
+ * result and time, or a new entry is added. A check without a link (a message or a screenshot
+ * with none) is not kept, and a message's text never is. Returns whether it was kept.
  */
-export async function isSaved(result: CheckResult): Promise<boolean> {
-  if (!result.link) return false
-  const { data, error } = await backend().from('checks').select('level, score').eq('subject', result.link).order('created_at', { ascending: false }).limit(1)
-  fail('saved', error)
-  const latest = (data ?? [])[0] as { level: string; score: number } | undefined
-  return latest !== undefined && latest.level === result.level && latest.score === result.score
-}
-
-/** Keeps the link that was checked. Of a message or a screenshot, never its text. */
-export async function saveCheck(result: CheckResult): Promise<void> {
+export async function recordCheck(result: CheckResult): Promise<boolean> {
   const subject = result.link
-  const { error } = await backend().from('checks').insert({ input_type: result.inputType, subject, level: result.level, score: result.score, packs: result.packs })
-  fail('save', error)
+  if (!subject) return false
+  const fields = { input_type: result.inputType, level: result.level, score: result.score, packs: result.packs }
+  const { data, error } = await backend().from('checks').select('id').eq('subject', subject).order('created_at', { ascending: false }).limit(1)
+  fail('find', error)
+  const existing = (data ?? [])[0] as { id: number } | undefined
+  const { error: saveError } = existing
+    ? await backend().from('checks').update({ ...fields, created_at: new Date().toISOString() }).eq('id', existing.id)
+    : await backend().from('checks').insert({ ...fields, subject })
+  fail('save', saveError)
+  return true
 }
 
-export async function deleteCheck(id: number): Promise<void> {
-  const { error } = await backend().from('checks').delete().eq('id', id)
+/** Deletes an entry; for a link, every entry of that link, so an older one does not come back. */
+export async function deleteCheck(item: { id: number; subject: string | null }): Promise<void> {
+  const query = backend().from('checks').delete()
+  const { error } = await (item.subject ? query.eq('subject', item.subject) : query.eq('id', item.id))
   fail('delete', error)
 }
 

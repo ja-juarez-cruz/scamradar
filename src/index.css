@@ -76,6 +76,12 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .field-error { color: var(--high-ink); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--surface); font-weight: 700; font-size: 15px; box-shadow: var(--shadow); }
+.examples { margin-top: 4px; font-size: 13px; }
+.text-link { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.history-open { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+textarea.filled { animation: filled 0.9s ease-out; }
+@keyframes filled { from { box-shadow: 0 0 0 4px var(--brand); } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { textarea.filled { animation: none; } }
 .chip.fixed { background: var(--brand-soft); color: var(--brand-ink); box-shadow: none; }
 .chip.add { background: none; border: 1.5px dashed var(--edge); color: var(--brand-ink); box-shadow: none; text-decoration: none; }
 .note { padding: 14px 18px; border-radius: 16px; background: var(--caution-soft); color: var(--caution-ink); font-weight: 700; text-align: center; }

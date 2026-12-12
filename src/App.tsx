@@ -145,7 +145,7 @@ export default function App() {
       }} />}
       {screen === 'add' && <AddRadar t={t} locale={locale} account={account} packs={packs} />}
       {screen === 'store' && <VerifyStore t={t} locale={locale} />}
-      {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} />}
+      {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} onCheck={(input) => { setDraft(input); start(input) }} />}
       {screen === 'how' && <How t={t} />}
     </>
   )

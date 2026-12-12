@@ -10,9 +10,10 @@ interface Props {
   locale: Locale
   account: AccountState
   hasResult: boolean
+  onCheck: (input: string) => void
 }
 
-export function Account({ t, locale, account, hasResult }: Props) {
+export function Account({ t, locale, account, hasResult, onCheck }: Props) {
   const a = t.account
   return (
     <main>
@@ -25,7 +26,7 @@ export function Account({ t, locale, account, hasResult }: Props) {
       ) : account.user === undefined ? (
         <p className="small" role="status">{a.checking}</p>
       ) : account.user ? (
-        <SignedIn t={t} locale={locale} email={account.user.email ?? ''} hasResult={hasResult} onSignOut={async () => {
+        <SignedIn t={t} locale={locale} email={account.user.email ?? ''} hasResult={hasResult} onCheck={onCheck} onSignOut={async () => {
           await signOut()
           await account.refresh()
         }} />
@@ -96,7 +97,7 @@ export function SignInForm({ t, locale, onSignedIn, startWith = 'in', returnTo }
   )
 }
 
-function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; locale: Locale; email: string; hasResult: boolean; onSignOut: () => Promise<void> }) {
+function SignedIn({ t, locale, email, hasResult, onCheck, onSignOut }: { t: Strings; locale: Locale; email: string; hasResult: boolean; onCheck: (input: string) => void; onSignOut: () => Promise<void> }) {
   const a = t.account
   const [items, setItems] = useState<SavedCheck[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -107,10 +108,10 @@ function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; loca
   const kind = ({ input_type }: SavedCheck) => (input_type === 'phone' ? a.phone : input_type === 'image' ? a.image : input_type === 'url' ? '' : a.message)
   const label = (item: SavedCheck) => item.subject ?? kind(item)
 
-  const remove = async (id: number) => {
+  const remove = async (target: SavedCheck) => {
     try {
-      await deleteCheck(id)
-      setItems((current) => current?.filter((item) => item.id !== id) ?? null)
+      await deleteCheck(target)
+      setItems((current) => current?.filter((item) => item.id !== target.id) ?? null)
     } catch {
       setFailed(true)
     }
@@ -133,6 +134,7 @@ function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; loca
       </section>
       <section className="stack">
         <h2>{a.history}</h2>
+        <p className="small">{a.historyHint}</p>
         {failed && <p className="field-error" role="alert">{a.loadFailed}</p>}
         {items === null ? (
           !failed && <p className="small" role="status">{a.checking}</p>
@@ -145,10 +147,14 @@ function SignedIn({ t, locale, email, hasResult, onSignOut }: { t: Strings; loca
                 <li key={item.id}>
                   <span className={`dot ${item.level}`} aria-hidden="true" />
                   <div>
-                    <strong className="target-text">{label(item)}</strong>
+                    {item.subject ? (
+                      <button className="history-open target-text" onClick={() => onCheck(item.subject!)} aria-label={a.checkAgain(item.subject)}>{item.subject}</button>
+                    ) : (
+                      <strong className="target-text">{label(item)}</strong>
+                    )}
                     <span className="small">{item.subject && kind(item) ? `${kind(item)} · ` : ''}{t.levels[item.level]}{item.level === 'inconclusive' ? '' : ` · ${item.score}`} · {date.format(new Date(item.created_at))}</span>
                   </div>
-                  <button className="text-button" onClick={() => void remove(item.id)} aria-label={`${a.remove}: ${label(item)}`}>{a.remove}</button>
+                  <button className="text-button" onClick={() => void remove(item)} aria-label={`${a.remove}: ${label(item)}`}>{a.remove}</button>
                 </li>
               ))}
             </ul>
