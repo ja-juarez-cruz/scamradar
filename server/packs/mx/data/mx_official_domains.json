@@ -2,5 +2,6 @@
   { "name": "Apple", "domains": ["apple.com.mx"], "urls": ["apple.com/mx"] },
   { "name": "Netflix", "domains": ["netflix.com.mx"] },
   { "name": "PayPal", "domains": ["paypal.com.mx"], "urls": ["paypal.com/mx"] },
-  { "name": "Samsung", "domains": ["samsung.com.mx"], "urls": ["samsung.com/mx"] }
+  { "name": "Samsung", "domains": ["samsung.com.mx"], "urls": ["samsung.com/mx"] },
+  { "name": "Amazon", "domains": ["amazon.com.mx"] }
 ]

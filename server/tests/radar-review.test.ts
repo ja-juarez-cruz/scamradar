@@ -1,12 +1,17 @@
 import { expect, test } from 'vitest'
 import type { Brand } from '../engine/types.ts'
 import { applyChanges, keywordFor, reviewProposals, type PackData } from '../lib/radar-review.ts'
-import globalBrands from '../packs/global/data/brands.json'
-import mxBrands from '../packs/mx/data/mx_brands.json'
-import mxSites from '../packs/mx/data/mx_official_domains.json'
-import mxResources from '../packs/mx/data/mx_resources.json'
 
-const mx: PackData = { brands: mxBrands as Brand[], officialDomains: mxSites, resources: mxResources }
+// A small radar of its own, so these tests do not change when a real radar gains a site.
+const globalBrands: Brand[] = [{ name: 'Amazon', keywords: ['amazon'], domains: ['amazon.com', 'amazon.com.mx'] }]
+const mx: PackData = {
+  brands: [{ name: 'Liverpool', keywords: ['liverpool'], domains: ['liverpool.com.mx'] }],
+  officialDomains: [{ name: 'Apple', domains: ['apple.com.mx'] }],
+  resources: [
+    { title: { es: 'CONDUSEF', en: 'CONDUSEF' }, detail: { es: 'Queja.', en: 'Complaint.' }, url: 'https://phpapps.condusef.gob.mx/fraudes_financieros/index.php', phone: '55 5340 0999' },
+    { title: { es: 'Policía', en: 'Police' }, detail: { es: 'Escribe a policia.cibernetica@ssc.cdmx.gob.mx', en: 'Write to policia.cibernetica@ssc.cdmx.gob.mx' } },
+  ],
+}
 
 // The proposal as `db query --output json` returns it: jsonb columns as text.
 const row = (brands: object[], contacts: object[] = [], report: object[] = []) => ({
@@ -22,7 +27,7 @@ test('only what the radar lacks waits for a yes; a global brand becomes its site
     ),
     row([{ name: 'Amazon', url: 'https://www.amazon.com.mx/ofertas' }]),
     { ...row([{ name: 'Falabella', url: 'https://falabella.com.co/' }]), country: 'CO' },
-  ], 'MX', mx, globalBrands as Brand[])
+  ], 'MX', mx, globalBrands)
 
   expect(review.people).toBe(2)
   expect(review.changes).toEqual([
@@ -38,7 +43,7 @@ test('accepted changes land where the radar reads them', () => {
   const review = reviewProposals([row(
     [{ name: 'Amazon', url: 'https://amazon.com.mx/' }, { name: 'Farmacias Guadalajara', url: 'https://www.farmaciasguadalajara.com/' }, { name: 'Oxxo Gas', url: 'https://oxxogas.com/' }],
     [{ name: 'Denuncia anónima', kind: 'phone', value: '089' }],
-  )], 'MX', mx, globalBrands as Brand[])
+  )], 'MX', mx, globalBrands)
   const texts = { title: { es: 'Denuncia anónima', en: 'Anonymous report' }, detail: { es: 'Llama al 089.', en: 'Call 089.' } }
   const next = applyChanges(mx, review.changes.map((change) => ({ change, texts: change.type === 'contact' ? texts : undefined })))
 
