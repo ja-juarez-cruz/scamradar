@@ -1,5 +1,6 @@
 import { createClient } from '@aws-amplifygen3/backend-client-js'
 import type { CheckResult, InputType, Level, Locale } from '../../server/engine/types.ts'
+import type { Contact, Site } from './sites.ts'
 
 const URL_ = import.meta.env.AMPLIFY_BACKEND_URL
 const KEY = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY
@@ -153,25 +154,12 @@ export async function propose(packId: string, input: string): Promise<'proposed'
   return 'proposed'
 }
 
-export interface Site {
-  name: string
-  url: string
-}
-
 export interface RadarProposal {
   country: string
   brands: Site[]
   reportTo: Site[]
+  contacts: Contact[]
   scams: string
-}
-
-/** "falabella.com.co" becomes "https://falabella.com.co"; anything that is not https stays invalid. */
-export function siteUrl(written: string): string | null {
-  const trimmed = written.trim()
-  const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-  if (!URL.canParse(withScheme)) return null
-  const url = new URL(withScheme)
-  return url.protocol === 'https:' && url.hostname.includes('.') && !url.username && withScheme.length <= 300 ? url.href : null
 }
 
 /** One proposal per person and country: a second one for the same country is already counted. */
@@ -180,7 +168,8 @@ export async function proposeRadar(proposal: RadarProposal): Promise<'proposed' 
     country: proposal.country,
     brands: proposal.brands,
     report_to: proposal.reportTo,
-    scams: proposal.scams.trim() || null,
+    contacts: proposal.contacts,
+    scams: proposal.scams.trim().slice(0, 1000) || null,
   })
   if (!error) return 'proposed'
   if (error.code === 'WRITE_CONFLICT') return 'already'

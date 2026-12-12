@@ -44,9 +44,19 @@ export function buildRegistry(
   return packs
 }
 
+/**
+ * Leaves out the packs named in a comma-separated list, such as DISABLED_PACKS=mx, without
+ * deleting their folders: switching one back on is unsetting the variable and deploying.
+ * Packs that always run cannot be switched off.
+ */
+export function withoutDisabled(packs: Map<string, Pack>, disabled = ''): Map<string, Pack> {
+  const off = new Set(disabled.split(',').map((id) => id.trim().toLowerCase()).filter(Boolean))
+  return new Map([...packs].filter(([id, pack]) => pack.manifest.always || !off.has(id)))
+}
+
 // Vite resolves these at build time: adding a country is adding a folder.
-export const registry = buildRegistry(
+export const registry = withoutDisabled(buildRegistry(
   import.meta.glob<Manifest>('../packs/*/manifest.json', { eager: true, import: 'default' }),
   import.meta.glob<Validator>('../packs/*/validators/*.ts', { eager: true, import: 'default' }),
   import.meta.glob<unknown>('../packs/*/data/*.json', { eager: true, import: 'default' }),
-)
+), process.env.DISABLED_PACKS)

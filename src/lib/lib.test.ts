@@ -60,11 +60,3 @@ test('phone links dial the extension after a pause', () => {
   expect(telHref('+52 55 5340 0999')).toBe('tel:+525553400999')
 })
 
-test('proposed sites are completed to https, and anything else is refused', async () => {
-  const { siteUrl } = await import('./account.ts')
-  expect(siteUrl('falabella.com.co')).toBe('https://falabella.com.co/')
-  expect(siteUrl(' https://www.gob.pe/denuncia ')).toBe('https://www.gob.pe/denuncia')
-  for (const bad of ['http://falabella.com.co', 'localhost', 'javascript:alert(1)', 'https://user@bank.com', 'no es un sitio']) {
-    expect(siteUrl(bad), bad).toBeNull()
-  }
-})

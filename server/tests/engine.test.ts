@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { parseInput, suggestPacks } from '../engine/input.ts'
-import { buildRegistry, registry } from '../engine/registry.ts'
+import { buildRegistry, registry, withoutDisabled } from '../engine/registry.ts'
 import { runCheck } from '../engine/runner.ts'
 import { computeLevel, computeScore, type ScoredSignal } from '../engine/scoring.ts'
 import type { Finding, InputType, Manifest } from '../engine/types.ts'
@@ -89,4 +89,10 @@ test('only the chosen packs run, and the global score is kept apart', async () =
   const base = { input: 'https://a.shop', locale: 'es' as const, registry: packs }
   expect(await runCheck({ ...base, packs: [] })).toMatchObject({ score: 50, scoreGlobalOnly: 50, packs: ['global'] })
   expect(await runCheck({ ...base, packs: ['mx'] })).toMatchObject({ score: 75, scoreGlobalOnly: 50, packs: ['global', 'mx'] })
+})
+
+test('a country radar can be switched off by name, but the global one cannot', () => {
+  expect([...withoutDisabled(registry, ' MX ').keys()]).toEqual(['global'])
+  expect([...withoutDisabled(registry, 'global,xx').keys()]).toEqual(['global', 'mx'])
+  expect([...withoutDisabled(registry).keys()]).toEqual(['global', 'mx'])
 })

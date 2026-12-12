@@ -1,0 +1,44 @@
+# Marcas
+Liverpool, liverpool.com.mx
+Coppel, coppel.com
+BanCoppel, bancoppel.com
+Suburbia, suburbia.com.mx
+Elektra, elektra.com.mx
+Walmart, walmart.com.mx
+Bodega Aurrera, bodegaaurrera.com.mx
+Mercado Libre, mercadolibre.com.mx
+Mercado Pago, mercadopago.com.mx
+BBVA, bbva.mx
+Banorte, banorte.com
+Santander, santander.com.mx
+Banamex, banamex.com
+Banco Azteca, bancoazteca.com.mx
+Telcel, telcel.com
+SAT, sat.gob.mx
+CFE, cfe.mx
+IMSS, imss.gob.mx
+Infonavit, infonavit.org.mx
+El Palacio de Hierro, elpalaciodehierro.com
+Sears, sears.com.mx
+Sanborns, sanborns.com.mx
+Soriana, soriana.com
+Chedraui, chedraui.com.mx
+Costco, costco.com.mx
+The Home Depot, homedepot.com.mx
+OXXO, oxxo.com
+Spin by OXXO, spinbyoxxo.com.mx
+Estafeta, estafeta.com
+Correos de México, correosdemexico.gob.mx
+
+# Dónde denunciar
+CONDUSEF, phpapps.condusef.gob.mx/fraudes_financieros/index.php, 55 5340 0999
+Policía Cibernética CDMX, ssc.cdmx.gob.mx/organizacion-policial/subsecretaria-de-inteligencia-e-investigacion-policial/policia-cibernetica, 55 5242 5100 ext. 5086, policia.cibernetica@ssc.cdmx.gob.mx
+Guardia Nacional, 088
+
+# Estafas comunes
+Piden pagar solo con depósito en OXXO, transferencia SPEI a una cuenta personal o un código de retiro sin tarjeta.
+Apps de préstamos que cobran por adelantado o después amenazan a tus contactos (montadeudas).
+Rentas que piden un depósito antes de ver el lugar (montarentas).
+Ofertas de trabajo que cobran por capacitación, uniforme o registro.
+Mensajes sobre el registro obligatorio del celular que piden datos o un pago.
+Presión de "solo hoy" y descuentos de 50% a 70% de tiendas mexicanas conocidas.

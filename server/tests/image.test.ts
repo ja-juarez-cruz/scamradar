@@ -103,6 +103,32 @@ test('sends the image to the model as data, with the instructions to treat it as
   expect(parts.some((part) => part.type === 'file' && part.mediaType === 'image/jpeg')).toBe(true)
 })
 
+const imageModel = (text: string, finish: 'stop' | 'length' = 'stop') =>
+  new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: 'text', text }],
+      finishReason: { unified: finish, raw: finish },
+      usage: { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } },
+      warnings: [],
+    }),
+  })
+
+test('a busy ad with more words and links than asked for is still read, keeping the first ones', async () => {
+  const busy = { ...reading, text: 'Oferta '.repeat(300), links: ['a.com', 'b.com', 'c.com', 'd.com', 'e.com'] }
+  const answer = await readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, imageModel(JSON.stringify(busy)))
+  expect(answer.links).toEqual(['a.com', 'b.com', 'c.com'])
+  expect(answer.text.length).toBeLessThanOrEqual(600)
+})
+
+test('an answer cut short is logged with its reason, never with its words', async () => {
+  const logs: string[] = []
+  vi.spyOn(console, 'error').mockImplementation((line: string) => logs.push(line))
+  const cut = JSON.stringify(reading).slice(0, 60)
+  await expect(readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, imageModel(cut, 'length'))).rejects.toThrow()
+  expect(logs.join('\n')).toContain('"finish":"length"')
+  expect(logs.join('\n')).not.toMatch(/iPhone|OXXO|Precio/)
+})
+
 test('the daily count comes from the database and says how many are left', async () => {
   expect(await takeImageCall('user-1', 10, async () => ({ data: 3, error: null }))).toEqual({ allowed: true, left: 7 })
   expect(await takeImageCall('user-1', 10, async () => ({ data: null, error: null }))).toEqual({ allowed: false, left: 0 })
@@ -115,4 +141,12 @@ test('a screenshot gets the radars it suggests at once, so it is never checked t
   const result = (await (await send({ image, packs: [], locale: 'es' })).json()) as CheckResult
   expect(result.packs).toContain('mx')
   expect(result.suggestedPacks.filter((id) => !result.packs.includes(id))).toEqual([])
+})
+
+test('an answer in the wrong shape names the field that broke', async () => {
+  const logs: string[] = []
+  vi.spyOn(console, 'error').mockImplementation((line: string) => logs.push(line))
+  await expect(readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, imageModel(JSON.stringify({ ...reading, risk: 7 })))).rejects.toThrow()
+  expect(logs.join('\n')).toContain('risk:too_big')
+  expect(logs.join('\n')).not.toMatch(/iPhone|OXXO|Precio/)
 })

@@ -193,7 +193,21 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .capture-preview { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 16px; background: #f7f5fe; }
 .ask input[type='file'] { min-height: 0; }
 .ask select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: #f7f5fe; font: inherit; color: inherit; }
-.site-row { gap: 8px; }
+.found { display: grid; gap: 6px; padding: 10px 12px; border-radius: 16px; background: var(--low-soft); }
+.found ul { display: grid; gap: 6px; padding: 0; list-style: none; }
+.found h3 { margin-top: 6px; font-size: 15px; }
+.found li { display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; grid-template-areas: 'name name remove' 'host move move'; align-items: center; gap: 2px 8px; padding-block: 6px; }
+.found li + li { border-top: 1px solid #23794a26; }
+.found li > input { grid-area: name; }
+.found-host { grid-area: host; overflow-wrap: anywhere; padding-left: 4px; }
+.found-move { grid-area: move; justify-self: end; }
+.found-remove { grid-area: remove; }
+.found-notes li { grid-template-columns: minmax(0, 1fr) 36px; grid-template-areas: 'note remove'; font-size: 14px; }
+.found-move { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 99px; background: var(--surface); color: var(--brand-ink); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ask .found input { min-height: 40px; padding: 6px 10px; background: var(--surface); }
+.found-remove { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
+.found-remove:hover { background: #0000000d; }
+.unread { overflow-wrap: anywhere; }
 .note.good { background: var(--low-soft); color: var(--low-ink); }
 .center { justify-self: center; text-align: center; }
 .hint h2 { margin: 0; font-size: 1.05rem; }
