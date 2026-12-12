@@ -1,13 +1,7 @@
-import { BlockList, isIP } from 'node:net'
+import { isIP } from 'node:net'
 import type { Finding, Validator } from '../../../engine/types.ts'
 import { pick } from '../../../lib/i18n.ts'
-
-// Addresses that only work inside a home or office network, or on the device itself.
-const LOCAL = new BlockList()
-for (const [network, prefix] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]] as const) {
-  LOCAL.addSubnet(network, prefix, 'ipv4')
-}
-for (const [network, prefix] of [['::1', 128], ['fc00::', 7], ['fe80::', 10]] as const) LOCAL.addSubnet(network, prefix, 'ipv6')
+import { isLocalAddress } from '../../../lib/local-address.ts'
 
 /** The IP in a URL's host, without IPv6 brackets, or null when the host is a name. */
 export function hostIp(url: URL): string | null {
@@ -30,7 +24,7 @@ const validator: Validator = {
         detail: '',
       }
     }
-    if (LOCAL.check(ip, isIP(ip) === 4 ? 'ipv4' : 'ipv6')) {
+    if (isLocalAddress(ip)) {
       return {
         status: 'no_data', risk: null, confidence: 0,
         title: pick(locale, 'Es una dirección de red local', 'It is a local network address'),

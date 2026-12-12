@@ -251,3 +251,15 @@ export function parseProposal(input: string): ParsedProposal {
   }
   return out
 }
+
+/** A store's domain, however it was typed: https://www.MiTienda.com.mx/ofertas gives mitienda.com.mx. */
+export function domainOf(input: string): string | null {
+  const text = input.trim().toLowerCase()
+  if (!text) return null
+  try {
+    const host = new URL(text.includes('://') ? text : `https://${text}`).hostname.replace(/^www\./, '')
+    return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host) && host.length <= 253 ? host : null
+  } catch {
+    return null
+  }
+}

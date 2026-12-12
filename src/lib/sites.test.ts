@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import instructions from './fixtures/radar-mx-instrucciones.txt?raw'
 import messy from './fixtures/radar-mx-desordenado.txt?raw'
-import { nameFromUrl, parseProposal, siteUrl } from './sites.ts'
+import { domainOf, nameFromUrl, parseProposal, siteUrl } from './sites.ts'
 
 test('proposed sites are completed to https, and anything else is refused', () => {
   expect(siteUrl('falabella.com.co')).toBe('https://falabella.com.co/')
@@ -89,3 +89,11 @@ test('a CSV with a type column reads back, as Excel or Google Sheets save it', (
   expect(parseProposal(excel).contacts).toHaveLength(1)
 })
 
+
+test('a store domain is read however it was typed', () => {
+  expect(domainOf('https://www.MiTienda.com.mx/ofertas?x=1')).toBe('mitienda.com.mx')
+  expect(domainOf(' animall.com.mx ')).toBe('animall.com.mx')
+  expect(domainOf('tienda')).toBeNull()
+  expect(domainOf('')).toBeNull()
+  expect(domainOf('mi tienda.com')).toBeNull()
+})

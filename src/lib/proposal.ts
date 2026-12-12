@@ -12,5 +12,3 @@ export function issueUrl(repo: string, title: string, sections: string[][]): str
 
 export const proposalUrl = (repo: string, locale: Locale) => issueUrl(repo, strings[locale].proposalTitle, strings[locale].needs)
 
-export const storeApplicationUrl = (repo: string, locale: Locale) =>
-  issueUrl(repo, strings[locale].storeIssueTitle, strings[locale].storeIssue)

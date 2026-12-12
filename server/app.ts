@@ -11,6 +11,7 @@ import { checkSummary } from './lib/check-log.ts'
 import { imageType, takeImageCall, verifyUser } from './lib/image-access.ts'
 import { radarVotes } from './lib/radar-votes.ts'
 import { clientKey, RateLimiter } from './lib/rate-limit.ts'
+import { checkClaim, loadClaim } from './lib/store-claims.ts'
 
 const MAX_INPUT_CHARS = 5_000
 const MAX_BODY_BYTES = 64 * 1024
@@ -136,7 +137,7 @@ const MAX_IMAGE_BYTES = 1_500_000
 /** What the screenshot route uses, replaceable in tests. */
 export const imageService = { verifyUser, takeImageCall, takeAiCall: () => takeAiCall(), configured: isAiConfigured, read: readAdImage }
 
-const refuse = (c: Context, status: 400 | 401 | 429 | 502 | 503, error: string, message: string) => {
+const refuse = (c: Context, status: 400 | 401 | 404 | 429 | 502 | 503, error: string, message: string) => {
   c.header('cache-control', 'no-store')
   return c.json({ error, message }, status)
 }
@@ -173,6 +174,30 @@ app.post('/api/check-image', bodyLimit({ maxSize: 2_200_000, onError: (c) => c.j
     return refuse(c, 502, 'ai_failed', 'No pudimos leer la captura. Intenta de nuevo.')
   }
   return respond(c, { input: reading.text, packs, locale }, reading)
+})
+
+/** Replaceable in tests. */
+export const storeService = { verifyUser, loadClaim, checkClaim }
+/** Each check reaches the store's site: 5 in a row per person, then one a minute. */
+export const storeLimiter = new RateLimiter({ burst: 5, refillMs: 60_000 })
+
+// A store owner asks whether their claim's code is published. Only the claim's owner can check it.
+app.post('/api/store-check', bodyLimit({ maxSize: 1_024, onError: (c) => c.json(tooLarge, 413) }), async (c) => {
+  const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
+  const user = token ? await storeService.verifyUser(token) : null
+  if (!user) return refuse(c, 401, 'sign_in_required', 'Entra a tu cuenta para verificar tu tienda.')
+  const wait = storeLimiter.take(user)
+  if (wait > 0) {
+    c.header('retry-after', String(wait))
+    return refuse(c, 429, 'rate_limited', 'Espera un minuto antes de comprobar de nuevo.')
+  }
+  const body = (await c.req.json().catch(() => null)) as { id?: unknown } | null
+  const id = typeof body?.id === 'number' && Number.isSafeInteger(body.id) && body.id > 0 ? body.id : null
+  if (!id) return refuse(c, 400, 'invalid_claim', 'Falta la solicitud que quieres comprobar.')
+  const claim = await storeService.loadClaim(token, id)
+  if (!claim) return refuse(c, 404, 'claim_not_found', 'No encontramos esa solicitud.')
+  c.header('cache-control', 'no-store')
+  return c.json(await storeService.checkClaim(claim, user))
 })
 
 app.notFound((c) => c.json({ error: 'not_found', message: 'No existe esa ruta.' }, 404))

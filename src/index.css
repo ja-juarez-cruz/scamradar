@@ -78,6 +78,22 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--surface); font-weight: 700; font-size: 15px; box-shadow: var(--shadow); }
 .examples { margin-top: 4px; font-size: 13px; }
 .text-link { padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.claim-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.claim-head > div { display: grid; min-width: 0; }
+.badge { flex: none; padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 800; background: var(--caution-soft); color: var(--caution-ink); }
+.badge.proved { background: var(--brand-soft); color: var(--brand-ink); }
+.badge.verified { background: var(--low-soft); color: var(--low-ink); }
+.badge.rejected { background: var(--high-soft); color: var(--high-ink); }
+.code-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #efecfa; }
+.code-box code { min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.claim h3 { font-size: 15px; }
+.probe { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-weight: 700; font-size: 15px; }
+.probe li { display: flex; align-items: center; gap: 8px; }
+.probe .ok { color: var(--low-ink); }
+.probe .no { color: var(--high-ink); }
+.new-claim > summary { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--brand-ink); list-style: none; cursor: pointer; }
+.new-claim > summary::-webkit-details-marker { display: none; }
+.new-claim[open] > summary { margin-bottom: 12px; }
 .history-open { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 textarea.filled { animation: filled 0.9s ease-out; }
 @keyframes filled { from { box-shadow: 0 0 0 4px var(--brand); } to { box-shadow: 0 0 0 0 transparent; } }

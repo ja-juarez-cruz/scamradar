@@ -186,3 +186,53 @@ export async function proposeRadar(proposal: RadarProposal): Promise<'proposed' 
   fail('proposeRadar', error)
   return 'proposed'
 }
+
+export interface StoreClaim {
+  id: number
+  country: string
+  domain: string
+  name: string
+  code: string
+  status: 'waiting' | 'proved' | 'verified' | 'rejected'
+  note: string | null
+  created_at: string
+}
+
+/** What the server found when it checked a claim's site. */
+export interface StoreCheck {
+  status: StoreClaim['status']
+  proof: 'dns' | 'file' | null
+  https: boolean
+  listed: boolean
+}
+
+export async function storeClaims(): Promise<StoreClaim[]> {
+  const { data, error } = await backend().from('store_claims').select('id, country, domain, name, code, status, note, created_at').order('created_at', { ascending: false }).limit(20)
+  fail('storeClaims', error)
+  return (data ?? []) as StoreClaim[]
+}
+
+/** The database makes the claim's code; the person only gives these. */
+export async function claimStore(claim: { country: string; domain: string; name: string; contact: string }): Promise<'claimed' | 'already' | 'limit'> {
+  const { error } = await backend().from('store_claims').insert({ country: claim.country, domain: claim.domain, name: claim.name.trim(), contact: claim.contact.trim() })
+  if (!error) return 'claimed'
+  if (error.code === 'WRITE_CONFLICT') return 'already'
+  if (`${error.message}`.includes('claim_limit')) return 'limit'
+  fail('claimStore', error)
+  return 'claimed'
+}
+
+export async function deleteStoreClaim(id: number): Promise<void> {
+  const { error } = await backend().from('store_claims').delete().eq('id', id)
+  fail('deleteStoreClaim', error)
+}
+
+/** Asks the server to look for the claim's code on the site. 'wait' when checked too often. */
+export async function checkStore(id: number): Promise<StoreCheck | 'wait'> {
+  const token = await accessToken()
+  if (!token) throw new Error('signed out')
+  const response = await fetch('/api/store-check', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ id }) })
+  if (response.status === 429) return 'wait'
+  if (!response.ok) throw new Error(`store check ${response.status}`)
+  return (await response.json()) as StoreCheck
+}

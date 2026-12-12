@@ -4,7 +4,8 @@ import { fetchPacks } from './lib/api.ts'
 import { chooseLocale, strings } from './lib/i18n.ts'
 import { load, save } from './lib/storage.ts'
 import { Account } from './screens/Account.tsx'
-import { AddRadar, VerifyStore } from './screens/AddRadar.tsx'
+import { AddRadar } from './screens/AddRadar.tsx'
+import { VerifyStore } from './screens/VerifyStore.tsx'
 import { Home } from './screens/Home.tsx'
 import { How, Packs } from './screens/Info.tsx'
 import { Result } from './screens/Result.tsx'
@@ -144,7 +145,7 @@ export default function App() {
         loadPacks(new AbortController().signal)
       }} />}
       {screen === 'add' && <AddRadar t={t} locale={locale} account={account} packs={packs} />}
-      {screen === 'store' && <VerifyStore t={t} locale={locale} />}
+      {screen === 'store' && <VerifyStore t={t} locale={locale} account={account} packs={packs} />}
       {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} onCheck={(input) => { setDraft(input); start(input) }} />}
       {screen === 'how' && <How t={t} />}
     </>
