@@ -42,6 +42,14 @@ export default function App() {
   const account = useAccount(locale)
   const t = strings[locale]
   const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'how' || (route === 'result' && state) ? route : 'home'
+  // Adding a radar and verifying a store open from home and from the radars page: back returns where the person was.
+  const [cameFrom, setCameFrom] = useState('home')
+  const current = useRef(screen)
+  useEffect(() => {
+    if (current.current !== screen) setCameFrom(current.current)
+    current.current = screen
+  }, [screen])
+  const backTo = (screen === 'add' || screen === 'store') && cameFrom === 'radars' ? '#/radars' : '#/'
   // #/capture opens the home card on its screenshot tab, so a sign-up link can come back to it.
   const tab = route === 'capture' ? 'image' : 'text'
 
@@ -91,7 +99,7 @@ export default function App() {
     <>
       <header>
         <div className="bar">
-          {screen === 'home' ? null : <a className="back" href={screen === 'add' || screen === 'store' ? '#/radars' : '#/'} aria-label={t.back}><Icon name="back" size={24} /></a>}
+          {screen === 'home' ? null : <a className="back" href={backTo} aria-label={t.back}><Icon name="back" size={24} /></a>}
           {screen === 'result' && state ? (
             <span className="target">{state.request.image ? t.capture.target : state.request.input.trim()}</span>
           ) : (
