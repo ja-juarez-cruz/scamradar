@@ -194,8 +194,11 @@ export interface CheckResult {
   afterFraud: { title: string; detail: string; url?: string; phone?: string }[]
   /** True when at least one validator failed or timed out. */
   degraded: boolean
-  /** What a signed-in person can report: the site's domain, or null when it cannot be told apart from others. */
-  reportable: string | null
+  /**
+   * What a signed-in person can report: a site's domain, or one page, profile or listing on a
+   * social network; null when it cannot be told apart from others (a share link, a shortener).
+   */
+  reportable: { target: string; kind: 'social' | 'site' } | null
   /** The link that was checked, without its query or fragment, which can carry personal data. */
   link: string | null
   /** Country radars that could add this site to their list: only for a clean result of a site they do not list. */

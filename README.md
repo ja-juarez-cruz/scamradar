@@ -26,7 +26,7 @@ The wording is never accusatory: it is guidance, not a verdict on anyone.
 Checking links and messages needs no account. Signing up adds:
 
 - **History** of checked links for signed-in people: one entry per link, updated when it is checked again, and a tap checks it again.
-- **Community reports** of suspicious domains (10 a day per person). Three or more reports raise the score for everyone.
+- **Community reports** of suspicious sites, and of pages, profiles and Marketplace listings on Facebook, Instagram and TikTok (10 a day per person). Three or more reports raise the score for everyone. A site can be reported once its check raised an alert; a social account always can, since the person reporting it usually already paid.
 - **Screenshot checks** (10 a day), because each one calls a vision model.
 - **Suggestions** of official sites a radar is missing.
 

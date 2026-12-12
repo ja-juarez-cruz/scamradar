@@ -15,9 +15,12 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [proposed, setProposed] = useState<string[]>([])
-  // Reporting is for a site that raised at least one alert, never for a clean result.
+  // A site can be reported once it raised an alert, never from a clean result. A page or profile on a
+  // social network rarely raises one, and the person reporting it usually already paid: it always can.
   const alerted = result.signals.some(({ status, risk }) => status === 'ok' && (risk ?? 0) > 0)
-  const domain = alerted ? result.reportable : null
+  const reportable = result.reportable
+  const social = reportable?.kind === 'social'
+  const domain = reportable && (social || alerted) ? reportable.target : null
   const signedIn = Boolean(account.user)
 
   useEffect(() => {
@@ -57,7 +60,7 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
       {domain && (
         reported ? (
           <>
-            <p className="small">{s.reported}</p>
+            <p className="small">{social ? s.reportedAccount : s.reported}</p>
             <button className="text-button" disabled={busy} onClick={() => void act(async () => {
               await withdrawReport(domain)
               setReported(false)
@@ -65,11 +68,11 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
           </>
         ) : (
           <>
-            <p className="small">{s.reportHint(domain)}</p>
+            <p className="small">{social ? s.reportAccountHint(domain) : s.reportHint(domain)}</p>
             <button className="button" disabled={busy || reported === null} onClick={() => void act(async () => {
               if ((await report(domain)) === 'limit') return setMessage(s.limit)
               setReported(true)
-            })}>{s.report}</button>
+            })}>{social ? s.reportAccount : s.report}</button>
           </>
         )
       )}

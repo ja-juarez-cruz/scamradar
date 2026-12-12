@@ -1,5 +1,5 @@
 import { isListed } from '../lib/official-sites.ts'
-import { reportTarget } from '../lib/shared-platforms.ts'
+import { reportTarget, siteTarget } from '../lib/shared-platforms.ts'
 import { pick } from '../lib/i18n.ts'
 import { parseInput, suggestPacks } from './input.ts'
 import { computeLevel, computeScore, type ScoredSignal } from './scoring.ts'
@@ -120,10 +120,10 @@ export async function runCheck(options: CheckOptions): Promise<CheckResult> {
       afterFraud.map(({ title, detail, url, phone }) => ({ title: title[locale], detail: detail[locale], url, phone })),
     ),
     degraded: scored.some(({ signal }) => signal.status === 'error'),
-    reportable: parsed.url ? reportTarget(parsed.url.hostname) : null,
+    reportable: (parsed.url && reportTarget(parsed.url)) || null,
     link: parsed.url ? `${parsed.url.origin}${parsed.url.pathname}`.slice(0, 2048) : null,
     proposable:
-      parsed.type === 'url' && parsed.url && level === 'low' && score === 0 && reportTarget(parsed.url.hostname) !== null
+      parsed.type === 'url' && parsed.url && level === 'low' && score === 0 && siteTarget(parsed.url.hostname) !== null
         ? active.filter((pack) => !pack.manifest.always && !isListed(parsed.url!, pack)).map(({ manifest }) => manifest.pack_id)
         : [],
   }

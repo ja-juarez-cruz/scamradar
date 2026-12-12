@@ -13,29 +13,35 @@ export function createReportsValidator(rpc: () => Rpc | undefined = backendRpc):
   return {
     id: 'global.community_reports',
     async run({ url, locale, protectedDomains }): Promise<Finding> {
-      const target = url && reportTarget(url.hostname)
+      const found = url ? reportTarget(url) : null
       const client = rpc()
-      if (!target || !client) {
+      if (!found || !client) {
         return {
           status: 'no_data', risk: null, confidence: 0,
           title: pick(locale, 'Sin reportes que consultar', 'No reports to look up'),
-          detail: target
+          detail: found
             ? pick(locale, 'Los reportes no están disponibles en este servidor.', 'Reports are not available on this server.')
-            : pick(locale, 'En redes sociales y acortadores, los reportes no se separan por página.', 'On social networks and link shorteners, reports are not kept per page.'),
+            : pick(
+                locale,
+                'Este link no dice de qué página o perfil es (un link para compartir o acortado). Para ver sus reportes, pega el link del perfil o de la página.',
+                'This link does not say which page or profile it is (a share link or a short link). To see its reports, paste the link of the profile or the page.',
+              ),
         }
       }
+      const { target, kind } = found
+      const social = kind === 'social'
       const { data, error } = await client('report_count', { target })
       if (error || typeof data !== 'number') throw new Error(`report_count failed: ${JSON.stringify(error).slice(0, 200)}`)
 
       if (data === 0) {
         return {
           status: 'ok', risk: 0, confidence: 0.2,
-          title: pick(locale, 'Nadie lo ha reportado', 'Nobody has reported it'),
+          title: social ? pick(locale, 'Nadie ha reportado esta cuenta', 'Nobody has reported this account') : pick(locale, 'Nadie lo ha reportado', 'Nobody has reported it'),
           detail: pick(locale, 'Ninguna persona con cuenta lo ha reportado en los últimos 6 meses.', 'No signed-in person has reported it in the last 6 months.'),
         }
       }
       // A competitor could report an official site or a verified store: those reports wait for review.
-      if (protectedDomains.includes(target)) {
+      if (!social && protectedDomains.includes(target)) {
         return {
           status: 'ok', risk: 0, confidence: 0,
           title: pick(locale, 'Reportes en revisión', 'Reports under review'),
@@ -51,7 +57,9 @@ export function createReportsValidator(rpc: () => Rpc | undefined = backendRpc):
         status: 'ok',
         risk: many ? 0.75 : 0.5,
         confidence: many ? 0.8 : 0.5,
-        title: pick(locale, `${people(data, 'es')} este sitio`, `${people(data, 'en')} this site`),
+        title: social
+          ? pick(locale, `${people(data, 'es')} esta cuenta`, `${people(data, 'en')} this account`)
+          : pick(locale, `${people(data, 'es')} este sitio`, `${people(data, 'en')} this site`),
         detail: pick(
           locale,
           'Son personas con cuenta en ScamRadar, en los últimos 6 meses. Cada cuenta cuenta una sola vez.',
