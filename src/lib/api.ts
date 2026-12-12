@@ -1,8 +1,8 @@
 import type { CheckEvent, CheckResult, Locale, PackInfo } from '../../server/engine/types.ts'
 
-export type CheckErrorCode = 'network' | 'too_large' | 'rate_limited' | 'server' | 'sign_in_required' | 'image_limit' | 'invalid_image' | 'ai_unavailable' | 'ai_failed'
+export type CheckErrorCode = 'network' | 'too_large' | 'rate_limited' | 'server' | 'sign_in_required' | 'image_limit' | 'invalid_image' | 'ai_unavailable' | 'ai_failed' | 'alias_email'
 
-const IMAGE_ERRORS = new Set<string>(['sign_in_required', 'image_limit', 'invalid_image', 'ai_unavailable', 'ai_failed'])
+const IMAGE_ERRORS = new Set<string>(['sign_in_required', 'image_limit', 'invalid_image', 'ai_unavailable', 'ai_failed', 'alias_email'])
 
 export class CheckError extends Error {
   readonly code: CheckErrorCode

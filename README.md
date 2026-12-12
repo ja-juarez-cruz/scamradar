@@ -61,6 +61,7 @@ server/packs/
 
 - The text people paste is never logged; logs record only which validator failed or how long a call took.
 - Screenshots are read and discarded, never stored.
+- Reports, proposals and store requests count once per account, and an email with a `+alias` cannot add to them (enforced in the row level security policies), so one inbox cannot count many times.
 - History keeps the link without its query string or fragment, which can carry personal data.
 - The server never connects to the links it checks, so it cannot be used to reach other machines.
 - Rate limits per person on every check, and daily limits on reports, screenshots and AI calls.

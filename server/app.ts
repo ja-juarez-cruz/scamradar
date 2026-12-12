@@ -137,7 +137,7 @@ const MAX_IMAGE_BYTES = 1_500_000
 /** What the screenshot route uses, replaceable in tests. */
 export const imageService = { verifyUser, takeImageCall, takeAiCall: () => takeAiCall(), configured: isAiConfigured, read: readAdImage }
 
-const refuse = (c: Context, status: 400 | 401 | 404 | 429 | 502 | 503, error: string, message: string) => {
+const refuse = (c: Context, status: 400 | 401 | 403 | 404 | 429 | 502 | 503, error: string, message: string) => {
   c.header('cache-control', 'no-store')
   return c.json({ error, message }, status)
 }
@@ -150,6 +150,7 @@ app.post('/api/check-image', bodyLimit({ maxSize: 2_200_000, onError: (c) => c.j
   const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
   const user = token ? await imageService.verifyUser(token) : null
   if (!user) return refuse(c, 401, 'sign_in_required', 'Entra a tu cuenta para revisar capturas.')
+  if (user === 'alias') return refuse(c, 403, 'alias_email', 'Usa una cuenta con un correo sin alias (+) para revisar capturas.')
 
   const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null
   const packs = Array.isArray(body?.packs) && body.packs.every((id) => typeof id === 'string') ? (body.packs as string[]) : []
@@ -186,6 +187,7 @@ app.post('/api/store-check', bodyLimit({ maxSize: 1_024, onError: (c) => c.json(
   const token = c.req.header('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
   const user = token ? await storeService.verifyUser(token) : null
   if (!user) return refuse(c, 401, 'sign_in_required', 'Entra a tu cuenta para verificar tu tienda.')
+  if (user === 'alias') return refuse(c, 403, 'alias_email', 'Usa una cuenta con un correo sin alias (+) para verificar tu tienda.')
   const wait = storeLimiter.take(user)
   if (wait > 0) {
     c.header('retry-after', String(wait))

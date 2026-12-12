@@ -3,14 +3,19 @@ import { backendRpc } from './backend.ts'
 
 export const IMAGES_PER_DAY = Number(process.env.IMAGES_PER_DAY ?? 10)
 
-/** The signed-in person behind a token, checked by the backend itself. Null for a missing or dead token. */
-export async function verifyUser(token: string): Promise<string | null> {
+/**
+ * The signed-in person behind a token, checked by the backend itself. Null for a missing or dead
+ * token; 'alias' for an address with a "+alias", which would let one person count as many.
+ */
+export async function verifyUser(token: string): Promise<string | 'alias' | null> {
   const url = process.env.AMPLIFY_BACKEND_URL
   const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY
   if (!url || !key || !token) return null
   const client = createClient(url, key, { webTokenProvider: () => token })
-  const { data, error } = await client.rpc('whoami')
-  return !error && typeof data === 'string' && data ? data : null
+  const [who, alias] = await Promise.all([client.rpc('whoami'), client.rpc('uses_email_alias')])
+  if (who.error || typeof who.data !== 'string' || !who.data) return null
+  // Fails closed: if the alias question cannot be answered, the request is refused as one.
+  return alias.error || alias.data !== false ? 'alias' : who.data
 }
 
 export type ImageQuota = { allowed: true; left: number } | { allowed: false; left: 0 } | 'unavailable'

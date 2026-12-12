@@ -28,7 +28,10 @@ export interface User {
   email?: string
 }
 
-export type AuthError = 'wrong_password' | 'not_verified' | 'too_short' | 'offline' | 'too_many' | 'failed'
+export type AuthError = 'wrong_password' | 'not_verified' | 'too_short' | 'offline' | 'too_many' | 'failed' | 'alias_email'
+
+/** name+anything@mail.com: the same inbox as name@mail.com, so it would let one person count twice. */
+export const hasEmailAlias = (email: string) => /\+[^@]*@/.test(email)
 
 function authError(error: { code?: string; status?: number } | null): AuthError | null {
   if (!error) return null
@@ -54,6 +57,7 @@ export async function signIn(email: string, password: string, locale: Locale): P
 
 /** With email verification on, no session comes back: the person confirms by email first. */
 export async function signUp(email: string, password: string, locale: Locale, returnTo = '#/account'): Promise<AuthError | null> {
+  if (hasEmailAlias(email)) return 'alias_email'
   const { error } = await backend(locale).auth.signUp.email({ email, password, name: email.split('@')[0], callbackURL: `${location.origin}/${returnTo}` })
   return authError(error)
 }

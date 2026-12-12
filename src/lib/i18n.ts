@@ -47,7 +47,7 @@ const en = {
   errorTitle: 'We could not check it',
   errors: {
     network: 'Check your connection and try again.', too_large: 'The text is too long. Paste only the link.', rate_limited: 'That was a lot of checks in a row. Wait a few seconds and try again.', server: 'Something failed on our side. Try again.',
-    sign_in_required: 'Sign in to your account to check screenshots.', image_limit: 'You used your 10 screenshots for today. Try again tomorrow, or paste the ad’s link.', invalid_image: 'That file is not a screenshot we can read. Try a JPG or PNG.', ai_unavailable: 'Screenshot checks are not available right now. Paste the ad’s link instead.', ai_failed: 'We could not read the screenshot. Try again.',
+    sign_in_required: 'Sign in to your account to check screenshots.', image_limit: 'You used your 10 screenshots for today. Try again tomorrow, or paste the ad’s link.', invalid_image: 'That file is not a screenshot we can read. Try a JPG or PNG.', ai_unavailable: 'Screenshot checks are not available right now. Paste the ad’s link instead.', ai_failed: 'We could not read the screenshot. Try again.', alias_email: 'Screenshots need an account whose email has no alias (the + part). Sign up with your plain address.',
   } satisfies Record<CheckErrorCode, string>,
   tabs: { label: 'What do you want to check?', text: 'Link or message', image: 'Screenshot' },
   capture: {
@@ -198,6 +198,7 @@ const en = {
       wrong_password: 'The email or password is not right.',
       not_verified: 'Confirm your email first. We sent you the link again.',
       too_short: 'The password needs at least 8 characters.',
+      alias_email: 'Use your email without an alias: no + before the @. Each person counts once.',
       offline: 'We could not reach the server. Check your connection.',
       too_many: 'Too many attempts. Wait a minute and try again.',
       failed: 'Something went wrong. Try again.',
@@ -290,7 +291,7 @@ const es: Strings = {
   errorTitle: 'No pudimos revisarlo',
   errors: {
     network: 'Revisa tu conexión e intenta de nuevo.', too_large: 'El texto es muy largo. Pega solo el link.', rate_limited: 'Fueron muchas revisiones seguidas. Espera unos segundos e intenta de nuevo.', server: 'Algo falló de nuestro lado. Intenta de nuevo.',
-    sign_in_required: 'Entra a tu cuenta para revisar capturas.', image_limit: 'Ya usaste tus 10 capturas de hoy. Intenta mañana, o pega el link del anuncio.', invalid_image: 'Ese archivo no es una captura que podamos leer. Prueba con JPG o PNG.', ai_unavailable: 'La revisión de capturas no está disponible ahora. Pega el link del anuncio.', ai_failed: 'No pudimos leer la captura. Intenta de nuevo.',
+    sign_in_required: 'Entra a tu cuenta para revisar capturas.', image_limit: 'Ya usaste tus 10 capturas de hoy. Intenta mañana, o pega el link del anuncio.', invalid_image: 'Ese archivo no es una captura que podamos leer. Prueba con JPG o PNG.', ai_unavailable: 'La revisión de capturas no está disponible ahora. Pega el link del anuncio.', ai_failed: 'No pudimos leer la captura. Intenta de nuevo.', alias_email: 'Las capturas necesitan una cuenta con correo sin alias (la parte con +). Regístrate con tu correo normal.',
   },
   tabs: { label: '¿Qué quieres revisar?', text: 'Link o mensaje', image: 'Captura' },
   capture: {
@@ -441,6 +442,7 @@ const es: Strings = {
       wrong_password: 'El correo o la contraseña no son correctos.',
       not_verified: 'Primero confirma tu correo. Te enviamos el enlace de nuevo.',
       too_short: 'La contraseña necesita al menos 8 caracteres.',
+      alias_email: 'Usa tu correo sin alias: sin + antes de la @. Cada persona cuenta una vez.',
       offline: 'No pudimos conectar con el servidor. Revisa tu conexión.',
       too_many: 'Demasiados intentos. Espera un minuto e intenta de nuevo.',
       failed: 'Algo falló. Intenta de nuevo.',

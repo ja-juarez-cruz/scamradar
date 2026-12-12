@@ -63,7 +63,7 @@ describe('POST /api/store-check', () => {
     storeLimiter.clear()
     checked.length = 0
     Object.assign(storeService, {
-      verifyUser: async (token: string) => (token === 'good' ? 'u1' : null),
+      verifyUser: async (token: string) => (token === 'good' ? 'u1' : token === 'alias' ? 'alias' : null),
       loadClaim: async (_token: string, id: number) => (id === 7 ? claim : null),
       checkClaim: async (found: StoreClaim, owner: string) => {
         checked.push({ found, owner })
@@ -81,6 +81,7 @@ describe('POST /api/store-check', () => {
   test('only a signed-in owner checks their own claim', async () => {
     expect((await post({ id: 7 })).status).toBe(401)
     expect((await post({ id: 7 }, 'bad')).status).toBe(401)
+    expect((await post({ id: 7 }, 'alias')).status).toBe(403)
     expect((await post({ id: 'x' }, 'good')).status).toBe(400)
     expect((await post({ id: 8 }, 'good')).status).toBe(404)
     const response = await post({ id: 7 }, 'good')

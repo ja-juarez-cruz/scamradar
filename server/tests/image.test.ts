@@ -22,7 +22,7 @@ beforeEach(() => {
   openPhishFeed.clear()
   mockRdap({ registered: daysAgo(6) })
   Object.assign(imageService, {
-    verifyUser: async (token: string) => (token === 'good' ? 'user-1' : null),
+    verifyUser: async (token: string) => (token === 'good' ? 'user-1' : token === 'alias' ? 'alias' : null),
     takeImageCall: async () => ({ allowed: true, left: 9 }),
     takeAiCall: async () => 'allowed',
     configured: () => true,
@@ -51,6 +51,15 @@ test('without a live sign-in nothing is read or counted', async () => {
     expect(response.status).toBe(401)
     expect(await response.json()).toMatchObject({ error: 'sign_in_required' })
   }
+  expect(counted).not.toHaveBeenCalled()
+})
+
+test('an account with a +alias email cannot spend screenshots', async () => {
+  const counted = vi.fn()
+  imageService.takeImageCall = counted
+  const response = await send({ image, packs: ['mx'], locale: 'es' }, 'alias')
+  expect(response.status).toBe(403)
+  expect(await response.json()).toMatchObject({ error: 'alias_email' })
   expect(counted).not.toHaveBeenCalled()
 })
 

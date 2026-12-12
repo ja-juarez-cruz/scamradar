@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import type { CheckResult } from '../../server/engine/types.ts'
+import { hasEmailAlias } from './account.ts'
 import { encodeInput, readEvents } from './api.ts'
 import { chooseLocale } from './i18n.ts'
 import { proposalUrl } from './proposal.ts'
@@ -60,3 +61,10 @@ test('phone links dial the extension after a pause', () => {
   expect(telHref('+52 55 5340 0999')).toBe('tel:+525553400999')
 })
 
+
+test('an email with a +alias is recognized; a plain one, or a + elsewhere, is not', () => {
+  expect(hasEmailAlias('ana+radar@gmail.com')).toBe(true)
+  expect(hasEmailAlias('ana+@gmail.com')).toBe(true)
+  expect(hasEmailAlias('ana@gmail.com')).toBe(false)
+  expect(hasEmailAlias('ana.lopez@empresa.com.mx')).toBe(false)
+})
