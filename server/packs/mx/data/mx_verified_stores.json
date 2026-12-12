@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "name": "TandaAhorro",
+    "domains": [
+      "tandaahorro.com"
+    ],
+    "verified_on": "2026-12-12",
+    "proof": "dns"
+  }
+]
