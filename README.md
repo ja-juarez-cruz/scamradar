@@ -43,7 +43,7 @@ flowchart LR
 ```
 
 - **One Amplify Gen 3 app** serves the static site from `dist/` and the API from `/api/*` (`amplify.jsonc`), with `preview` and `production` environments.
-- **Backend:** the Amplify Gen 3 managed Postgres holds history, reports, radar proposals, store verification requests and daily quotas. Every table has row level security in its migration (`migrations/`), so a person can only read and delete their own rows. Sign-in is email and password with email verification.
+- **Backend:** the Amplify Gen 3 managed Postgres holds history, reports, radar proposals, store verification requests and daily quotas. Every table has row level security in its migration (`migrations/`), so a person can only read and delete their own rows. Sign-in is email and password; the address is confirmed with an emailed 6-digit code, and a forgotten password is reset with one too.
 - **AI:** a Bedrock integration connects the app to `us.amazon.nova-lite-v1:0` with a least-privilege session policy, and no AWS keys in the code. The server reads messages and screenshots as untrusted input, asks for a structured answer (validated with Zod), and caps tokens, time and calls per day.
 - **Engine** (`server/engine/`): each validator returns a risk, a confidence and an explanation. They run in parallel with a timeout, so a slow source never blocks the answer. The score combines them as `100 × (1 − Π(1 − weight × risk × confidence))`, so a clean check never hides a bad one. Results stream to the browser one line per signal.
 
@@ -63,7 +63,7 @@ server/packs/
 - Screenshots are read and discarded, never stored.
 - Reports, proposals and store requests count once per account, and an email with a `+alias` cannot add to them (enforced in the row level security policies), so one inbox cannot count many times.
 - History keeps the link without its query string or fragment, which can carry personal data.
-- The server never connects to the links it checks, so it cannot be used to reach other machines.
+- The server never connects to the links it checks. The only site it visits is the one a store owner is verifying, and only when the domain points to the public internet.
 - Rate limits per person on every check, and daily limits on reports, screenshots and AI calls.
 
 ## How the aws-amplify skill was used

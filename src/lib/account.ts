@@ -122,7 +122,9 @@ export async function finishSignUp(email: string, placeholder: string, password:
   const signedIn = authError((await auth.signIn.email({ email: clean(email), password: placeholder })).error)
   if (signedIn === 'wrong_password') return 'restart'
   if (signedIn) return signedIn
-  return authError((await auth.changePassword({ currentPassword: placeholder, newPassword: password, revokeOtherSessions: true })).error)
+  const changed = authError((await auth.changePassword({ currentPassword: placeholder, newPassword: password })).error)
+  // A fresh session with the new password, so nothing keeps the one the placeholder opened.
+  return changed ?? signIn(email, password, locale)
 }
 
 /** Sets a new password with the code from a "forgot password" email, then signs in with it. */

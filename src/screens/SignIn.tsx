@@ -5,6 +5,7 @@ import {
   type AuthError, type PasswordRule,
 } from '../lib/account.ts'
 import type { Strings } from '../lib/i18n.ts'
+import { takeReturn } from '../lib/return.ts'
 import { Icon } from '../ui.tsx'
 
 type View = 'in' | 'up-email' | 'up-code' | 'up-password' | 'forgot-email' | 'forgot-code' | 'verify-code'
@@ -13,7 +14,6 @@ type Tab = 'in' | 'up'
 /** A sign-up in progress survives a reload, so the person can go get the code and come back. */
 const SIGN_UP_KEY = 'scamradar.signup'
 const RESEND_SECONDS = 60
-
 interface SavedSignUp { view: View; email: string; placeholder: string }
 
 function savedSignUp(): SavedSignUp | null {
@@ -182,7 +182,10 @@ export function SignInForm({ t, locale, onSignedIn, startWith = 'in' }: { t: Str
     if (password !== confirm) return 'mismatch'
     const failure = await resetWithCode(email, code, password, locale)
     if (failure) return failure
+    takeReturn()
     await onSignedIn()
+    // A new password ends at the home screen, wherever it was asked for.
+    location.assign('#/')
   })
   const resend = async () => {
     setError(null)

@@ -4,17 +4,17 @@ import { clearHistory, deleteCheck, history, signOut, type SavedCheck } from '..
 import type { Strings } from '../lib/i18n.ts'
 import { Row } from '../ui.tsx'
 import type { Account as AccountState } from '../useAccount.ts'
+import { takeReturn } from '../lib/return.ts'
 import { SignInForm } from './SignIn.tsx'
 
 interface Props {
   t: Strings
   locale: Locale
   account: AccountState
-  hasResult: boolean
   onCheck: (input: string) => void
 }
 
-export function Account({ t, locale, account, hasResult, onCheck }: Props) {
+export function Account({ t, locale, account, onCheck }: Props) {
   const a = t.account
   return (
     <main>
@@ -27,12 +27,17 @@ export function Account({ t, locale, account, hasResult, onCheck }: Props) {
       ) : account.user === undefined ? (
         <p className="small" role="status">{a.checking}</p>
       ) : account.user ? (
-        <SignedIn t={t} locale={locale} email={account.user.email ?? ''} hasResult={hasResult} onCheck={onCheck} onSignOut={async () => {
+        <SignedIn t={t} locale={locale} email={account.user.email ?? ''} onCheck={onCheck} onSignOut={async () => {
           await signOut()
           await account.refresh()
         }} />
       ) : (
-        <SignInForm t={t} locale={locale} onSignedIn={account.refresh} />
+        <SignInForm t={t} locale={locale} onSignedIn={async () => {
+          await account.refresh()
+          // Sent here from another screen (a result's "sign in to keep your history"): go back to it.
+          const back = takeReturn()
+          if (back) location.assign(back)
+        }} />
       )}
       <div className="card rows">
         {a.privacy.map(([title, detail]) => <Row key={title} title={title}><p>{detail}</p></Row>)}
@@ -41,7 +46,7 @@ export function Account({ t, locale, account, hasResult, onCheck }: Props) {
   )
 }
 
-function SignedIn({ t, locale, email, hasResult, onCheck, onSignOut }: { t: Strings; locale: Locale; email: string; hasResult: boolean; onCheck: (input: string) => void; onSignOut: () => Promise<void> }) {
+function SignedIn({ t, locale, email, onCheck, onSignOut }: { t: Strings; locale: Locale; email: string; onCheck: (input: string) => void; onSignOut: () => Promise<void> }) {
   const a = t.account
   const [items, setItems] = useState<SavedCheck[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -73,7 +78,6 @@ function SignedIn({ t, locale, email, hasResult, onCheck, onSignOut }: { t: Stri
     <>
       <section className="card stack">
         <p>{a.signedInAs(email)}</p>
-        {hasResult && <a className="button primary" href="#/result">{a.backToResult}</a>}
         <button className="button" onClick={() => void onSignOut()}>{a.signOut}</button>
       </section>
       <section className="stack">

@@ -31,3 +31,6 @@ dist-server
 .env.*
 !.env.example
 /.amplify/
+
+# Hackathon article drafts, published on AWS Builder Center
+docs/article/

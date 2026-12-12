@@ -3,6 +3,7 @@ import type { CheckResult } from '../../server/engine/types.ts'
 import { hasReported, propose, recordCheck, report, withdrawReport } from '../lib/account.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { Icon } from '../ui.tsx'
+import { returnAfterSignIn } from '../lib/return.ts'
 import type { Account } from '../useAccount.ts'
 
 /** A signed-in person's check of a link goes in their history by itself; reports and proposals wait for a tap. Give it a key per result, so it starts over. */
@@ -28,7 +29,7 @@ export function SaveReport({ t, account, result, radarOf }: { t: Strings; accoun
 
   if (!account.available) return null
   if (!signedIn) {
-    return account.user === null ? <a className="button" href="#/account">{s.signInFirst}</a> : null
+    return account.user === null ? <a className="button" href="#/account" onClick={() => returnAfterSignIn('#/result')}>{s.signInFirst}</a> : null
   }
 
   const act = async (action: () => Promise<void>) => {
