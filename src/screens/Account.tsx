@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import type { Locale } from '../../server/engine/types.ts'
-import { clearHistory, deleteCheck, history, signIn, signOut, signUp, type AuthError, type SavedCheck } from '../lib/account.ts'
+import { clearHistory, deleteCheck, history, signOut, type SavedCheck } from '../lib/account.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { Row } from '../ui.tsx'
 import type { Account as AccountState } from '../useAccount.ts'
+import { SignInForm } from './SignIn.tsx'
 
 interface Props {
   t: Strings
@@ -37,63 +38,6 @@ export function Account({ t, locale, account, hasResult, onCheck }: Props) {
         {a.privacy.map(([title, detail]) => <Row key={title} title={title}><p>{detail}</p></Row>)}
       </div>
     </main>
-  )
-}
-
-interface FormProps {
-  t: Strings
-  locale: Locale
-  onSignedIn: () => Promise<void>
-  startWith?: 'in' | 'up'
-  /** Where the verification email brings the person back. */
-  returnTo?: string
-}
-
-export function SignInForm({ t, locale, onSignedIn, startWith = 'in', returnTo }: FormProps) {
-  const a = t.account
-  const [mode, setMode] = useState<'in' | 'up'>(startWith)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<AuthError | null>(null)
-  const [sent, setSent] = useState('')
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setBusy(true)
-    setError(null)
-    const failure = mode === 'in' ? await signIn(email, password, locale) : await signUp(email, password, locale, returnTo)
-    setBusy(false)
-    if (failure) return setError(failure)
-    if (mode === 'up') {
-      setSent(email)
-      setMode('in')
-      setPassword('')
-      return
-    }
-    await onSignedIn()
-  }
-
-  return (
-    <form className="card stack ask" onSubmit={submit}>
-      <h2>{mode === 'in' ? a.signIn : a.signUp}</h2>
-      {sent && <p className="note" role="status">{a.sent(sent)}</p>}
-      <label htmlFor="email">{a.email}</label>
-      <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-      <label htmlFor="password">{a.password}</label>
-      <input
-        id="password" type="password" required minLength={8} aria-describedby="password-hint"
-        autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
-        value={password} onChange={(event) => setPassword(event.target.value)}
-      />
-      <p id="password-hint" className="small">{a.passwordHint}</p>
-      {error && <p className="field-error" role="alert">{a.errors[error]}</p>}
-      <button className="button primary" disabled={busy}>{mode === 'in' ? a.signIn : a.signUp}</button>
-      <button type="button" className="button" onClick={() => {
-        setMode(mode === 'in' ? 'up' : 'in')
-        setError(null)
-      }}>{mode === 'in' ? a.newHere : a.haveAccount}</button>
-    </form>
   )
 }
 

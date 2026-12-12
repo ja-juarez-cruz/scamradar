@@ -94,6 +94,18 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .new-claim > summary { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--brand-ink); list-style: none; cursor: pointer; }
 .new-claim > summary::-webkit-details-marker { display: none; }
 .new-claim[open] > summary { margin-bottom: 12px; }
+.password { position: relative; }
+.password input { width: 100%; padding-right: 52px; }
+.reveal { position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); transform: translateY(-50%); }
+.rules { display: grid; gap: 4px; margin: -2px 0 2px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.rules li { display: flex; align-items: center; gap: 6px; }
+.rules li.ok { color: var(--low-ink); font-weight: 700; }
+.code-input { font-size: 24px; font-weight: 800; letter-spacing: 0.4em; text-align: center; }
+.code-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 14px; }
+.text-link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.forgot { justify-self: end; font-size: 14px; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; justify-self: start; text-decoration: none; }
+.step-count { margin-bottom: -10px; font-weight: 700; }
 .history-open { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: var(--brand-ink); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 textarea.filled { animation: filled 0.9s ease-out; }
 @keyframes filled { from { box-shadow: 0 0 0 4px var(--brand); } to { box-shadow: 0 0 0 0 transparent; } }

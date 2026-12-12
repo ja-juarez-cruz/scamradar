@@ -28,20 +28,47 @@ export interface User {
   email?: string
 }
 
-export type AuthError = 'wrong_password' | 'not_verified' | 'too_short' | 'offline' | 'too_many' | 'failed' | 'alias_email'
+export type AuthError =
+  | 'wrong_password' | 'not_verified' | 'too_short' | 'offline' | 'too_many' | 'failed' | 'alias_email'
+  | 'bad_code' | 'expired_code' | 'weak_password' | 'restart'
 
 /** name+anything@mail.com: the same inbox as name@mail.com, so it would let one person count twice. */
 export const hasEmailAlias = (email: string) => /\+[^@]*@/.test(email)
 
+/** The rules a new password must meet, each shown with a check mark as the person types. */
+export const PASSWORD_RULES = {
+  length: (password: string) => password.length >= 8 && password.length <= 128,
+  upper: (password: string) => /[A-ZÁÉÍÓÚÑ]/.test(password),
+  lower: (password: string) => /[a-záéíóúñ]/.test(password),
+  number: (password: string) => /[0-9]/.test(password),
+  symbol: (password: string) => /[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ\s]/.test(password),
+}
+export type PasswordRule = keyof typeof PASSWORD_RULES
+export const strongPassword = (password: string) => Object.values(PASSWORD_RULES).every((rule) => rule(password))
+
 function authError(error: { code?: string; status?: number } | null): AuthError | null {
   if (!error) return null
   if (error.status === 0) return 'offline'
-  if (error.status === 429) return 'too_many'
+  if (error.status === 429 || error.code === 'TOO_MANY_ATTEMPTS') return 'too_many'
   if (error.code === 'INVALID_EMAIL_OR_PASSWORD') return 'wrong_password'
   if (error.code === 'EMAIL_NOT_VERIFIED') return 'not_verified'
   if (error.code === 'PASSWORD_TOO_SHORT') return 'too_short'
+  if (error.code === 'INVALID_OTP') return 'bad_code'
+  if (error.code === 'OTP_EXPIRED') return 'expired_code'
   return 'failed'
 }
+
+/** Calls an auth route the SDK has no method for; its errors come back as an AuthError code. */
+async function authCall(locale: Locale, path: string, body: Record<string, unknown>): Promise<AuthError | null> {
+  try {
+    await backend(locale).auth.$fetch(path, { method: 'POST', body })
+    return null
+  } catch (error) {
+    return authError(error as { code?: string; status?: number })
+  }
+}
+
+const clean = (email: string) => email.trim().toLowerCase()
 
 export async function currentUser(locale: Locale): Promise<User | null> {
   if (!accountsAvailable) return null
@@ -51,15 +78,58 @@ export async function currentUser(locale: Locale): Promise<User | null> {
 }
 
 export async function signIn(email: string, password: string, locale: Locale): Promise<AuthError | null> {
-  const { error } = await backend(locale).auth.signIn.email({ email, password })
+  const { error } = await backend(locale).auth.signIn.email({ email: clean(email), password })
   return authError(error)
 }
 
-/** With email verification on, no session comes back: the person confirms by email first. */
-export async function signUp(email: string, password: string, locale: Locale, returnTo = '#/account'): Promise<AuthError | null> {
-  if (hasEmailAlias(email)) return 'alias_email'
-  const { error } = await backend(locale).auth.signUp.email({ email, password, name: email.split('@')[0], callbackURL: `${location.origin}/${returnTo}` })
-  return authError(error)
+/** A long random password the person never sees: it holds the account until they choose theirs. */
+function placeholderPassword(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(18))
+  return `Sr-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')}-Aa1!`
+}
+
+/**
+ * Sign-up, step 1: creates the account with a placeholder password and emails a 6-digit code.
+ * The placeholder comes back so step 3 can swap it for the person's own password.
+ */
+export async function startSignUp(email: string, locale: Locale): Promise<{ placeholder: string } | AuthError> {
+  const address = clean(email)
+  if (hasEmailAlias(address)) return 'alias_email'
+  const placeholder = placeholderPassword()
+  const { error } = await backend(locale).auth.signUp.email({ email: address, password: placeholder, name: address.split('@')[0] })
+  const failure = authError(error)
+  if (failure) return failure
+  return (await sendCode(address, 'email-verification', locale)) ?? { placeholder }
+}
+
+/** Emails a 6-digit code: to confirm the address, or to choose a new password. */
+export function sendCode(email: string, type: 'email-verification' | 'forget-password', locale: Locale): Promise<AuthError | null> {
+  return authCall(locale, '/email-otp/send-verification-otp', { email: clean(email), type })
+}
+
+/** Confirms the address with the emailed code. */
+export function verifyCode(email: string, otp: string, locale: Locale): Promise<AuthError | null> {
+  return authCall(locale, '/email-otp/verify-email', { email: clean(email), otp })
+}
+
+/**
+ * Sign-up, step 3: signs in with the placeholder and sets the person's password. 'restart' when
+ * the address already had an account from before, whose password this browser does not know.
+ */
+export async function finishSignUp(email: string, placeholder: string, password: string, locale: Locale): Promise<AuthError | null> {
+  if (!strongPassword(password)) return 'weak_password'
+  const auth = backend(locale).auth
+  const signedIn = authError((await auth.signIn.email({ email: clean(email), password: placeholder })).error)
+  if (signedIn === 'wrong_password') return 'restart'
+  if (signedIn) return signedIn
+  return authError((await auth.changePassword({ currentPassword: placeholder, newPassword: password, revokeOtherSessions: true })).error)
+}
+
+/** Sets a new password with the code from a "forgot password" email, then signs in with it. */
+export async function resetWithCode(email: string, otp: string, password: string, locale: Locale): Promise<AuthError | null> {
+  if (!strongPassword(password)) return 'weak_password'
+  const failure = await authCall(locale, '/email-otp/reset-password', { email: clean(email), otp, password })
+  return failure ?? signIn(email, password, locale)
 }
 
 /** The person's current token, renewed by the client when it expires. */

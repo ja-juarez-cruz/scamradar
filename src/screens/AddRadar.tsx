@@ -7,7 +7,7 @@ import type { Strings } from '../lib/i18n.ts'
 import { proposalUrl, REPO_URL } from '../lib/proposal.ts'
 import { Icon, Row } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
-import { SignInForm } from './Account.tsx'
+import { SignInForm } from './SignIn.tsx'
 
 // Where scams in Spanish and English reach people first. Countries that already have a radar are left out.
 const COUNTRIES = ['AR', 'BO', 'BR', 'CA', 'CL', 'CO', 'CR', 'CU', 'DE', 'DO', 'EC', 'ES', 'FR', 'GB', 'GT', 'HN', 'IT', 'MX', 'NI', 'PA', 'PE', 'PR', 'PT', 'PY', 'SV', 'US', 'UY', 'VE']
@@ -204,7 +204,7 @@ export function AddRadar({ t, locale, account, packs }: { t: Strings; locale: Lo
             <h2 id="why-account">{f.signedOutTitle}</h2>
             <p>{f.signedOutWhy}</p>
           </section>
-          <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" returnTo="#/add" />
+          <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" />
         </>
       )}
 

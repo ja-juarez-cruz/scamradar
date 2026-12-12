@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { CheckResult } from '../../server/engine/types.ts'
-import { hasEmailAlias } from './account.ts'
+import { hasEmailAlias, PASSWORD_RULES, strongPassword } from './account.ts'
 import { encodeInput, readEvents } from './api.ts'
 import { chooseLocale } from './i18n.ts'
 import { proposalUrl } from './proposal.ts'
@@ -67,4 +67,14 @@ test('an email with a +alias is recognized; a plain one, or a + elsewhere, is no
   expect(hasEmailAlias('ana+@gmail.com')).toBe(true)
   expect(hasEmailAlias('ana@gmail.com')).toBe(false)
   expect(hasEmailAlias('ana.lopez@empresa.com.mx')).toBe(false)
+})
+
+test('a new password needs every rule', () => {
+  expect(strongPassword('Mi-Clave-2026!')).toBe(true)
+  expect(strongPassword('Contraseña1#')).toBe(true)
+  expect(strongPassword('mi-clave-2026!')).toBe(false)
+  expect(strongPassword('Mi-Clave!')).toBe(false)
+  expect(strongPassword('MiClave2026')).toBe(false)
+  expect(strongPassword('Ab1!')).toBe(false)
+  expect(PASSWORD_RULES.symbol('abc def')).toBe(false)
 })

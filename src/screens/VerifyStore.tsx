@@ -5,7 +5,7 @@ import type { Strings } from '../lib/i18n.ts'
 import { domainOf } from '../lib/sites.ts'
 import { Icon, Row } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
-import { SignInForm } from './Account.tsx'
+import { SignInForm } from './SignIn.tsx'
 
 /** A store owner gets a code, publishes it, and checks it from here; the maintainer approves it afterwards. */
 export function VerifyStore({ t, locale, account, packs }: { t: Strings; locale: 'es' | 'en'; account: Account; packs: PackInfo[] }) {
@@ -28,7 +28,7 @@ export function VerifyStore({ t, locale, account, packs }: { t: Strings; locale:
             <h2 id="why-store-account">{s.signedOutTitle}</h2>
             <p>{s.signedOutWhy}</p>
           </section>
-          <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" returnTo="#/store" />
+          <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" />
         </>
       )}
       <div className="card rows">

@@ -12,7 +12,12 @@
   "backend": {
     "auth": {
       "appName": "ScamRadar",
-      "emailAndPassword": { "enabled": true, "requireEmailVerification": true }
+      "emailAndPassword": { "enabled": true, "requireEmailVerification": true },
+      // The address is confirmed with an emailed 6-digit code (valid 10 minutes) that the app asks for;
+      // a code never creates an account by itself. Sign-up sends no link. The backend requires one
+      // of these on: an old account still unconfirmed gets a link when it tries to sign in, besides the code.
+      "emailVerification": { "sendOnSignUp": false, "sendOnSignIn": true },
+      "plugins": { "emailOtp": { "enabled": true, "otpLength": 6, "expiresIn": 600, "disableSignUp": true } }
     }
   }
 }

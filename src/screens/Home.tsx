@@ -3,7 +3,7 @@ import type { Locale, PackInfo } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { Flag, Icon, RadarSweep } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
-import { SignInForm } from './Account.tsx'
+import { SignInForm } from './SignIn.tsx'
 import { CapturePanel } from './Capture.tsx'
 
 export type Tab = 'text' | 'image'
@@ -124,7 +124,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
         </div>
       </div>
       {tab === 'image' && account.available && account.user === null && (
-        <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" returnTo="#/capture" />
+        <SignInForm t={t} locale={locale} onSignedIn={account.refresh} startWith="up" />
       )}
 
       {packs.length > 0 && (
