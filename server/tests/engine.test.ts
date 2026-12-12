@@ -92,7 +92,8 @@ test('only the chosen packs run, and the global score is kept apart', async () =
 })
 
 test('a country radar can be switched off by name, but the global one cannot', () => {
-  expect([...withoutDisabled(registry, ' MX ').keys()]).toEqual(['global'])
-  expect([...withoutDisabled(registry, 'global,xx').keys()]).toEqual(['global', 'mx'])
-  expect([...withoutDisabled(registry).keys()]).toEqual(['global', 'mx'])
+  const all = [...registry.keys()]
+  expect([...withoutDisabled(registry, ' MX ').keys()]).toEqual(all.filter((id) => id !== 'mx'))
+  expect([...withoutDisabled(registry, 'global,xx').keys()]).toEqual(all)
+  expect([...withoutDisabled(registry).keys()]).toEqual(all)
 })

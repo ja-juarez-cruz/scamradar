@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "verify-store": "node scripts/verify-store.ts"
+    "verify-store": "node scripts/verify-store.ts",
+    "radar-draft": "node scripts/radar-draft.ts"
   },
   "dependencies": {
     "@ai-sdk/amazon-bedrock": "^5.0.160",
