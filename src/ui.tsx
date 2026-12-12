@@ -51,3 +51,35 @@ export function PackBadge({ id, always, flag }: { id: string; always: boolean; f
   if (always) return <Icon name="globe" />
   return flag ? <Flag flag={flag} /> : <span className="code">{id.toUpperCase()}</span>
 }
+
+export type BlipTone = 'alert' | 'clear' | 'none'
+
+/**
+ * A radar screen: rings, a turning sweep and one blip per finished check. Decorative: the text
+ * next to it says what is happening. With reduced motion the sweep stays still.
+ */
+export function RadarSweep({ size = 84, blips = [] }: { size?: number; blips?: BlipTone[] }) {
+  return (
+    <svg className="radar" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="radar-beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--beam)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--beam)" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+      <circle className="radar-disc" cx="50" cy="50" r="48" />
+      {[16, 31, 46].map((r) => <circle key={r} className="radar-ring" cx="50" cy="50" r={r} />)}
+      <path className="radar-ring" d="M50 4v92M4 50h92" />
+      <g className="radar-sweep">
+        <path d="M50 50L50 4A46 46 0 0 1 89.8 27Z" fill="url(#radar-beam)" />
+        <path className="radar-edge" d="M50 50L89.8 27" />
+      </g>
+      {blips.map((tone, index) => {
+        // Spread the blips with the golden angle, so they never pile up.
+        const angle = (index * 137.5 * Math.PI) / 180
+        const distance = 14 + ((index * 11) % 28)
+        return <circle key={index} className={`radar-blip ${tone}`} cx={50 + distance * Math.cos(angle)} cy={50 + distance * Math.sin(angle)} r="4" />
+      })}
+    </svg>
+  )
+}

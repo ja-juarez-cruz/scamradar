@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { CheckResult, Locale, PackInfo, Signal } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
 import { complaintSummary, shareText, telHref } from '../lib/summary.ts'
-import { Flag, Icon, PackBadge, Row } from '../ui.tsx'
+import { Flag, Icon, PackBadge, RadarSweep, Row, type BlipTone } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
 import type { CheckState } from '../useCheck.ts'
 import { SaveReport } from './SaveReport.tsx'
@@ -95,7 +95,7 @@ export function Result({ t, locale, packs, state, account, onRetry, onAddPack }:
           <Verdict t={t} result={result} />
         ) : (
           <section className="verdict waiting">
-            <div className="score"><span className="spinner" /></div>
+            <div className="score"><RadarSweep blips={signals.filter(({ quiet }) => !quiet).map((signal): BlipTone => (isAlert(signal) ? 'alert' : signal.status === 'ok' ? 'clear' : 'none'))} /></div>
             <h1 tabIndex={-1}>{t.checking}</h1>
           </section>
         )}

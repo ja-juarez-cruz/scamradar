@@ -89,3 +89,14 @@ export async function fetchPacks(signal: AbortSignal): Promise<PackInfo[]> {
   if (!response.ok) throw new CheckError('server')
   return (await response.json()) as PackInfo[]
 }
+
+export interface RadarVote {
+  country: string
+  people: number
+}
+
+export async function fetchRadarVotes(signal: AbortSignal): Promise<RadarVote[]> {
+  const response = await fetch('/api/radar-votes', { signal })
+  if (!response.ok) throw new CheckError('server')
+  return (await response.json()) as RadarVote[]
+}

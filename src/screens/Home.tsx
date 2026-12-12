@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type { Locale, PackInfo } from '../../server/engine/types.ts'
 import type { Strings } from '../lib/i18n.ts'
-import { Flag, Icon } from '../ui.tsx'
+import { Flag, Icon, RadarSweep } from '../ui.tsx'
 import type { Account } from '../useAccount.ts'
 import { SignInForm } from './Account.tsx'
 import { CapturePanel } from './Capture.tsx'
@@ -30,6 +30,15 @@ interface Props {
 
 export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onCheck, tab, onTab, account, imagesLeft, onCheckImage }: Props) {
   const [empty, setEmpty] = useState(false)
+  // A radar just switched on sweeps for a moment before showing its check mark.
+  const [warming, setWarming] = useState<string | null>(null)
+  const toggle = (id: string) => {
+    if (!active.includes(id)) {
+      setWarming(id)
+      setTimeout(() => setWarming((current) => (current === id ? null : current)), 1200)
+    }
+    onToggle(id)
+  }
   const tabs = useRef<Record<Tab, HTMLButtonElement | null>>({ text: null, image: null })
   // Arrow keys move between tabs, as screen reader users expect from a tab list.
   const onTabKey = (event: KeyboardEvent) => {
@@ -103,8 +112,8 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
               pack.always ? (
                 <span key={pack.id} className="chip fixed"><Icon name="globe" size={16} />{t.radar(pack.name[locale])}</span>
               ) : (
-                <button key={pack.id} className="chip" aria-pressed={active.includes(pack.id)} onClick={() => onToggle(pack.id)}>
-                  {active.includes(pack.id) ? <Icon name="check" size={16} /> : pack.flag && <Flag flag={pack.flag} />}
+                <button key={pack.id} className="chip" aria-pressed={active.includes(pack.id)} onClick={() => toggle(pack.id)}>
+                  {warming === pack.id ? <RadarSweep size={18} /> : active.includes(pack.id) ? <Icon name="check" size={16} /> : pack.flag && <Flag flag={pack.flag} />}
                   {t.radar(pack.name[locale])}
                 </button>
               ),

@@ -143,7 +143,7 @@ export default function App() {
         setPacksFailed(false)
         loadPacks(new AbortController().signal)
       }} />}
-      {screen === 'add' && <AddRadar t={t} locale={locale} />}
+      {screen === 'add' && <AddRadar t={t} locale={locale} account={account} packs={packs} />}
       {screen === 'store' && <VerifyStore t={t} locale={locale} />}
       {screen === 'account' && <Account t={t} locale={locale} account={account} hasResult={Boolean(state?.result)} />}
       {screen === 'how' && <How t={t} />}

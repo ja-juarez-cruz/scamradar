@@ -124,6 +124,23 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .score strong { font-size: 32px; font-weight: 800; line-height: 1; }
 .score span { font-size: 13px; }
 .waiting .score { background: none; }
+.verdict:not(.waiting) .score { animation: arrive 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+
+/* The radar that sweeps while a check runs */
+.radar { --beam: #b9a8ff; display: block; flex: none; overflow: visible; }
+.radar-disc { fill: var(--deep); }
+.radar-ring { fill: none; stroke: #ffffff2e; stroke-width: 1.2; }
+.radar-sweep { transform-origin: 50px 50px; animation: spin 1.8s linear infinite; }
+.radar-edge { stroke: var(--beam); stroke-width: 2; stroke-linecap: round; }
+.radar-blip { transform-box: fill-box; transform-origin: center; animation: blip 0.6s ease-out both; }
+.radar-blip.alert { fill: #ff6b81; }
+.radar-blip.clear { fill: #5ee6a0; }
+.radar-blip.none { fill: #c9c2e8; }
+.chip .radar { --beam: #fff; }
+.chip .radar-disc { fill: #ffffff2e; }
+.chip .radar-ring { stroke: #ffffff80; stroke-width: 4; }
+.chip .radar-edge { stroke-width: 6; }
+.chip .radar .radar-sweep { animation-duration: 0.6s; }
 .spinner { width: 56px; height: 56px; border-width: 6px; border-radius: 50%; }
 .hint { display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--radius); background: var(--caution-soft); color: var(--caution-ink); font-weight: 700; }
 .hint .button { background: var(--deep); color: #fff; }
@@ -136,8 +153,13 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .meter i.high { background: var(--high); }
 .toast { position: fixed; bottom: 24px; left: 50%; translate: -50% 0; padding: 12px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 700; animation: toast 2.6s forwards; }
 @keyframes spin { to { rotate: 1turn; } }
+@keyframes blip { 0% { opacity: 0; scale: 0.2; } 40% { opacity: 1; scale: 1.6; } 100% { opacity: 1; scale: 1; } }
+@keyframes arrive { from { opacity: 0; scale: 0.6; } }
 @keyframes toast { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .spinner, .mark.pending { animation-duration: 4s; } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .mark.pending { animation-duration: 4s; }
+  .radar-sweep, .radar-blip, .verdict:not(.waiting) .score { animation: none; }
+}
 
 /* Account */
 .ask input { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: #f7f5fe; font: inherit; color: inherit; }
@@ -170,6 +192,10 @@ main { display: grid; gap: 22px; padding-block: 16px 40px; align-items: start; }
 .drop:has(+ #capture-file:focus-visible) { outline: 3px solid var(--brand); outline-offset: 2px; }
 .capture-preview { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 16px; background: #f7f5fe; }
 .ask input[type='file'] { min-height: 0; }
+.ask select { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 16px; background: #f7f5fe; font: inherit; color: inherit; }
+.site-row { gap: 8px; }
+.note.good { background: var(--low-soft); color: var(--low-ink); }
+.center { justify-self: center; text-align: center; }
 .hint h2 { margin: 0; font-size: 1.05rem; }
 .flag { flex: none; border-radius: 3px; box-shadow: 0 0 0 1px #0000001f; }
 .button .icon, .button .flag { margin-right: 8px; }

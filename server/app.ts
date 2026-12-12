@@ -9,6 +9,7 @@ import { readAdImage, isAiConfigured } from './lib/ai.ts'
 import { takeAiCall } from './lib/ai-quota.ts'
 import { checkSummary } from './lib/check-log.ts'
 import { imageType, takeImageCall, verifyUser } from './lib/image-access.ts'
+import { radarVotes } from './lib/radar-votes.ts'
 import { clientKey, RateLimiter } from './lib/rate-limit.ts'
 
 const MAX_INPUT_CHARS = 5_000
@@ -58,6 +59,21 @@ app.get('/api/packs', (c) =>
     })),
   ),
 )
+
+/** Replaceable in tests. */
+export const votesService = { load: () => radarVotes() }
+
+// Which countries people asked for, so visitors see their request counts.
+app.get('/api/radar-votes', async (c) => {
+  try {
+    c.header('cache-control', 'public, max-age=300')
+    return c.json(await votesService.load())
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'radar_votes_failed', error: error instanceof Error ? error.message : 'unknown' }))
+    c.header('cache-control', 'no-store')
+    return c.json({ error: 'unavailable' }, 503)
+  }
+})
 
 const tooLarge = { error: 'too_large', message: 'El texto es demasiado largo.' }
 
