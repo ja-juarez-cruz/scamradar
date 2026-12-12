@@ -13,6 +13,17 @@ const validator: Validator = {
         detail: pick(locale, 'Esta revisión solo usa capturas.', 'This check only uses screenshots.'),
       }
     }
+    if (image.risk === null) {
+      return {
+        status: 'no_data', risk: null, confidence: 0,
+        title: pick(locale, 'La IA no dio su opinión', 'The AI gave no opinion'),
+        detail: pick(
+          locale,
+          'Leímos el texto y los links de la captura, y las demás revisiones los usan, pero la IA no pudo valorar el anuncio.',
+          'We read the words and links in the screenshot, and the other checks use them, but the AI could not judge the ad.',
+        ),
+      }
+    }
     return {
       status: 'ok',
       risk: image.risk,

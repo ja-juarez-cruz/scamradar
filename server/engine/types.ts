@@ -10,8 +10,12 @@ export interface AiVerdict {
   detail: string
 }
 
-/** What the AI read in a screenshot of an ad, plus its verdict. */
-export interface ImageReading extends AiVerdict {
+/**
+ * What the AI read in a screenshot of an ad, plus its verdict. The risk is null when the model
+ * read the image but gave no verdict: its words and links are still checked.
+ */
+export interface ImageReading extends Omit<AiVerdict, 'risk'> {
+  risk: number | null
   /** The words the ad shows, so the country checks can read them too. */
   text: string
   /** Web addresses written in the image, as shown. */

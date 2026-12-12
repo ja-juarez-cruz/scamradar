@@ -93,9 +93,11 @@ function logBedrockError(error: unknown) {
 
 // No length limits here: a busy ad can show more words or links than asked for, and a limit the
 // model overshoots would throw away a good reading. The code below keeps the first ones instead.
-const readingSchema = verdictSchema.extend({
+// The verdict is optional here: Nova Lite sometimes answers with the transcription alone, and
+// that reading is still worth checking. A missing verdict is then asked for from the text.
+const readingSchema = verdictSchema.partial().extend({
   text: z.string().describe('The main words visible in the image, as written, at most 600 characters'),
-  links: z.array(z.string()).describe('Up to 3 web addresses written in the image, exactly as shown. Empty if there are none'),
+  links: z.array(z.string()).default([]).describe('Up to 3 web addresses written in the image, exactly as shown. Empty if there are none'),
 })
 
 const IMAGE_INSTRUCTIONS = `You help people decide whether an ad or post they saw may be a scam, before they pay.
@@ -128,7 +130,8 @@ export async function readAdImage(
         role: 'user',
         content: [
           { type: 'file', data: options.image, mediaType: options.mediaType },
-          { type: 'text', text: 'Read this screenshot.' },
+          // Repeated here: with an image, Nova Lite tends to drift back to English.
+          { type: 'text', text: `Read this screenshot. Write the title and detail in ${LANGUAGES[options.locale]}.` },
         ],
       }],
       output: Output.object({ schema: readingSchema }),
@@ -138,15 +141,32 @@ export async function readAdImage(
       maxRetries: 1,
       abortSignal: options.signal,
     })
-    return {
-      risk: output.risk,
-      title: clip(output.title, 80),
-      detail: clip(output.detail, 280),
-      text: clip(output.text, 600),
-      links: output.links.map((link) => link.trim()).filter((link) => link.length > 3 && link.length < 300).slice(0, 3),
+    const text = clip(output.text, 600)
+    const links = output.links.map((link) => link.trim()).filter((link) => link.length > 3 && link.length < 300).slice(0, 3)
+    const { risk, title, detail } = output
+    if (risk !== undefined && title && detail) {
+      return { risk, title: clip(title, 80), detail: clip(detail, 280), text, links }
     }
+    if (!text && links.length === 0) throw new Error('The image reading was empty')
+    return { ...(await verdictFromText(text, links, options, model)), text, links }
   } catch (error) {
     logBedrockError(error)
     throw error
+  }
+}
+
+/** The verdict on what was read, when the model transcribed the image but did not judge it. */
+async function verdictFromText(
+  text: string,
+  links: string[],
+  options: { locale: Locale; hints: string[]; signal?: AbortSignal },
+  model: LanguageModel,
+): Promise<Omit<ImageReading, 'text' | 'links'>> {
+  console.error(JSON.stringify({ event: 'image_verdict_missing', chars: text.length, links: links.length }))
+  try {
+    return await analyzeMessage({ text: [text, ...links].join('\n'), locale: options.locale, hints: options.hints, signal: options.signal }, model)
+  } catch {
+    // The words and links are still checked; only the AI's opinion is left out.
+    return { risk: null, title: '', detail: '' }
   }
 }

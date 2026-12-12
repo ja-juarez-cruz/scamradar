@@ -11,18 +11,26 @@ export interface CheckState {
   error?: CheckErrorCode
 }
 
-/** Runs one check at a time and exposes its progress. */
-export function useCheck() {
+/** Runs one check at a time and exposes its progress. `user` is who is signed in, if anyone. */
+export function useCheck(user: string | undefined) {
   const [state, setState] = useState<CheckState | null>(null)
   const running = useRef<AbortController | null>(null)
-  /** Screenshots the person has left today, once the server said so. */
-  const [imagesLeft, setImagesLeft] = useState<number | undefined>(undefined)
+  /**
+   * Screenshots left today, once the server said so, and whose they are: after signing out and in
+   * with another account, the first account's count must not stay on screen.
+   */
+  const [images, setImages] = useState<{ user: string; left: number } | undefined>(undefined)
+  const currentUser = useRef(user)
+  useEffect(() => {
+    currentUser.current = user
+  }, [user])
   useEffect(() => () => running.current?.abort(), [])
 
   const run = useCallback(async (request: CheckRequest) => {
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
+    const owner = currentUser.current
     const update = (change: (state: CheckState) => CheckState) => {
       if (!controller.signal.aborted) setState((current) => current && change(current))
     }
@@ -31,7 +39,7 @@ export function useCheck() {
       const result = await check(request, controller.signal, (event) => {
         if (event.event === 'start') update((current) => ({ ...current, checks: event.checks }))
         if (event.event === 'signal') update((current) => ({ ...current, signals: [...current.signals, event.signal] }))
-        if (event.event === 'images_left') setImagesLeft(event.left)
+        if (event.event === 'images_left' && owner) setImages({ user: owner, left: event.left })
       }, accessToken)
       update((current) => ({ ...current, result }))
     } catch (error) {
@@ -39,5 +47,5 @@ export function useCheck() {
     }
   }, [])
 
-  return { state, run, imagesLeft }
+  return { state, run, imagesLeft: images && images.user === user ? images.left : undefined }
 }

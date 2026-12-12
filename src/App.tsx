@@ -38,8 +38,8 @@ export default function App() {
   const [packsFailed, setPacksFailed] = useState(false)
   const [active, setActive] = useState(initialPacks)
   const [draft, setDraft] = useState('')
-  const { state, run, imagesLeft } = useCheck()
   const account = useAccount(locale)
+  const { state, run, imagesLeft } = useCheck(account.user?.id)
   const t = strings[locale]
   const screen = route === 'radars' || route === 'add' || route === 'store' || route === 'account' || route === 'how' || (route === 'result' && state) ? route : 'home'
   // Adding a radar and verifying a store open from home and from the radars page: back returns where the person was.

@@ -152,6 +152,44 @@ test('a screenshot gets the radars it suggests at once, so it is never checked t
   expect(result.suggestedPacks.filter((id) => !result.packs.includes(id))).toEqual([])
 })
 
+/** A model that answers each call with the next text in the list. */
+const answering = (...texts: string[]) => {
+  let call = 0
+  return new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: 'text', text: texts[Math.min(call++, texts.length - 1)] }],
+      finishReason: { unified: 'stop', raw: 'stop' },
+      usage: { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } },
+      warnings: [],
+    }),
+  })
+}
+
+test('a reading with the words but no verdict asks for the verdict from those words', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const verdict = { risk: 0.7, title: 'Pide pagar antes de revisar', detail: 'Pide pagar el envío antes de poder revisarlo.' }
+  const model = answering(JSON.stringify({ text: reading.text }), JSON.stringify(verdict))
+  const answer = await readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, model)
+  expect(answer).toEqual({ ...verdict, text: reading.text, links: [] })
+})
+
+test('when no verdict comes at all, the words and links are still checked and the AI says it has no opinion', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const model = answering(JSON.stringify({ text: reading.text, links: reading.links }), 'not json')
+  const answer = await readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, model)
+  expect(answer).toMatchObject({ risk: null, links: reading.links })
+  imageService.read = async () => answer
+  const result = (await (await send({ image, packs: ['mx'], locale: 'es' })).json()) as CheckResult
+  const byId = Object.fromEntries(result.signals.map((signal) => [signal.validatorId, signal]))
+  expect(byId['global.ai_image']).toMatchObject({ status: 'no_data', title: 'La IA no dio su opinión' })
+  expect(byId['global.domain_age']).toMatchObject({ status: 'ok', risk: 0.9 })
+})
+
+test('an empty reading is a failed reading', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await expect(readAdImage({ image: JPEG, mediaType: 'image/jpeg', locale: 'es', hints: [] }, answering(JSON.stringify({ text: '' })))).rejects.toThrow()
+})
+
 test('an answer in the wrong shape names the field that broke', async () => {
   const logs: string[] = []
   vi.spyOn(console, 'error').mockImplementation((line: string) => logs.push(line))
