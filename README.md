@@ -4,7 +4,7 @@
 
 *Revisa antes de pagar.* The app speaks Spanish and English, and its first country radar is Mexico.
 
-- **Live app (preview):** https://preview-4pii--scamradar.amplify.app
+- **Live app:** https://scamradar.amplify.app
 - **Category:** Daily Life Enhancement, AWS "Amplify Your Ideas" hackathon
 - **Built with:** AWS Amplify Gen 3 (hosting, Postgres, sign-in), Amazon Bedrock (Amazon Nova Lite), React, Hono
 
