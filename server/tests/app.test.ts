@@ -130,6 +130,14 @@ test('a link to a domain that does not exist counts as an alert', async () => {
   expect(result).toMatchObject({ level: 'caution', score: 63 })
 })
 
+test('the home example is high risk even when the .shop registry is busy', async () => {
+  const dns = await import('node:dns/promises')
+  const missing = () => Object.assign(new Error('queryNs ENOTFOUND'), { code: 'ENOTFOUND' })
+  vi.mocked(dns.resolveNs).mockRejectedValueOnce(missing()).mockRejectedValueOnce(missing())
+  mockRdap({ status: 429 })
+  expect(await checkUrl('c0ppel.shop')).toMatchObject({ level: 'high', score: 84, scoreGlobalOnly: 43, degraded: false })
+})
+
 test('a link to a bare IP is flagged without asking any registry', async () => {
   const fetch = mockRdap({})
   const result = await checkUrl('http://123.234.235.79/hacker')

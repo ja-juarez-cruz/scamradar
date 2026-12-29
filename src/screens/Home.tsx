@@ -10,6 +10,8 @@ export type Tab = 'text' | 'image'
 const TABS: Tab[] = ['text', 'image']
 
 const EXAMPLES = { lookalike: 'c0ppel.shop', official: 'coppel.com' } as const
+/** Both examples are about a Mexican store, which only this radar knows. */
+const EXAMPLES_RADAR = 'mx'
 
 interface Props {
   t: Strings
@@ -53,6 +55,7 @@ export function Home({ t, locale, packs, active, draft, onDraft, onToggle, onChe
   // An example goes into the box, so people see what is checked; they press Check themselves.
   const tryExample = (example: string) => {
     onDraft(example)
+    if (!active.includes(EXAMPLES_RADAR) && packs.some(({ id }) => id === EXAMPLES_RADAR)) toggle(EXAMPLES_RADAR)
     setEmpty(false)
     const box = input.current
     if (!box) return
