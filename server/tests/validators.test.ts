@@ -86,7 +86,13 @@ test('domain age does not judge shared platforms or IP addresses, and asks nobod
 
 test('a registry failure is an error, not a clean result', async () => {
   mockRdap({ status: 503 })
-  await expect(domainAge.run(urlContext('https://tienda.shop'))).rejects.toThrow('503')
+  await expect(createDomainAgeValidator(async () => true).run(urlContext('https://tienda.shop'))).rejects.toThrow('503')
+})
+
+test('when the registry is busy, DNS still tells that a domain does not exist', async () => {
+  mockRdap({ status: 429 })
+  const gone = createDomainAgeValidator(async () => false)
+  expect(await gone.run(urlContext('https://c0ppel.shop'))).toMatchObject({ status: 'ok', risk: 0.9, title: 'El dominio no existe' })
 })
 
 test('a link to a bare IP is a warning sign, but a local address is not a store', async () => {

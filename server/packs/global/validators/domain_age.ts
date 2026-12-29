@@ -2,7 +2,7 @@ import { resolveNs } from 'node:dns/promises'
 import { parse } from 'tldts'
 import type { Finding, Validator } from '../../../engine/types.ts'
 import { pick } from '../../../lib/i18n.ts'
-import { lookupRegistration } from '../../../lib/rdap.ts'
+import { lookupRegistration, type Registration } from '../../../lib/rdap.ts'
 import { isSharedPlatform } from '../../../lib/shared-platforms.ts'
 
 const DAY = 86_400_000
@@ -48,7 +48,15 @@ export function createDomainAgeValidator(hasDns: (domain: string) => Promise<boo
         )
       }
 
-      const registration = await lookupRegistration(domain, signal)
+      let registration: Registration
+      try {
+        registration = await lookupRegistration(domain, signal)
+      } catch (error) {
+        // A busy registry (some answer 429 to shared cloud addresses) still leaves DNS, which
+        // can tell that a domain does not exist. If it does exist, its age stays unknown.
+        if (signal.aborted || (await hasDns(domain))) throw error
+        registration = { kind: 'unsupported' }
+      }
       // The registry (when it publishes one) and DNS both say it does not exist: nobody can
       // be paid there, yet a message sends people to it. Often it was taken down after scamming.
       // Registries without RDAP, such as .mx, are checked by DNS alone.
